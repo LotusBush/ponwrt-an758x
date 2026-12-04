@@ -15,6 +15,8 @@ yes '' | make oldconfig >>"$LOG" 2>&1 && echo "oldconfig OK" || echo "oldconfig 
 grep -E '^CONFIG_TARGET_DEVICE_airoha_an7581_DEVICE_(fiberhome_hg5382a|nokia_xg-040g-md-ubi)=y' .config && echo "devices OK" || echo "DEVICES MISSING"
 grep -E '^CONFIG_PACKAGE_luci-theme-carbon=y' .config && echo "carbon OK" || echo "carbon MISSING"
 echo "--- make -j50 start $(date '+%F %T') ---" | tee -a "$LOG"
+echo "--- gn fix ---" | tee -a "$LOG"
+bash work/gn-fix.sh >>"$LOG" 2>&1
 make -j50 >>"$LOG" 2>&1
 RC=$?
 echo "=== build done $(date '+%F %T %Z') EXIT=$RC ===" | tee -a "$LOG"
