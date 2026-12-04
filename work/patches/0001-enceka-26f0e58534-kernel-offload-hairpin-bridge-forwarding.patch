@@ -1,0 +1,94 @@
+From 26f0e58534b06ca733dd26100476e8f6510679f7 Mon Sep 17 00:00:00 2001
+From: Enceka <enceka@yeah.net>
+Date: Wed, 2 Dec 2026 01:10:29 +0800
+Subject: [PATCH] kernel: offload hairpin bridge forwarding between Wi-Fi
+ stations
+
+dev_fill_bridge_path() rejected every bridge path whose egress port is
+the ingress port, so station-to-station traffic of an AP that leaves
+same-BSS forwarding to the bridge (hostapd ap_isolate with a hairpin
+bridge port, as set up by wireless multicast_to_unicast) never got a
+flowtable entry. Accept such paths in br_fill_forward_path() when the
+port is in hairpin mode and not isolated.
+
+On the HG5585F (98K NPU RX, WED TX) with multicast_to_unicast=1 on the
+5 GHz AP, Mac/phone TCP flows bind in the PPE in both directions:
+IPv4 298/403 Mbit/s and IPv6 336/414 Mbit/s single stream, 476/444
+Mbit/s with four streams, router CPU 1.8-2.5% (was 275-311 Mbit/s at
+about 20% CPU through mac80211 relay).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ ...-hairpin-forwarding-between-stations.patch | 60 +++++++++++++++++++
+ 1 file changed, 60 insertions(+)
+ create mode 100644 target/linux/generic/pending-6.18/675-15-bridge-offload-hairpin-forwarding-between-stations.patch
+
+diff --git a/target/linux/generic/pending-6.18/675-15-bridge-offload-hairpin-forwarding-between-stations.patch b/target/linux/generic/pending-6.18/675-15-bridge-offload-hairpin-forwarding-between-stations.patch
+new file mode 100644
+index 0000000000..204f06aacd
+--- /dev/null
++++ b/target/linux/generic/pending-6.18/675-15-bridge-offload-hairpin-forwarding-between-stations.patch
+@@ -0,0 +1,60 @@
++From: Enceka <enceka@yeah.net>
++Subject: [PATCH] bridge: offload hairpin forwarding between stations
++
++dev_fill_bridge_path() rejected every path whose egress port is the
++ingress port. Such paths are valid on a hairpin port: an AP interface
++with client isolation enabled leaves same-BSS unicast to the bridge,
++which forwards it back out of the same port. Bridge flowtables never
++offloaded this station-to-station traffic.
++
++Decide in br_fill_forward_path() instead: return the ingress port only
++when it is in hairpin mode and not isolated, the conditions under which
++the bridge forwards such a frame. Other ports, including the flooding
++case of patch 14, are still rejected.
++
++--- a/net/bridge/br_device.c
+++++ b/net/bridge/br_device.c
++@@ -411,6 +411,14 @@
++ 
++ 	dst = READ_ONCE(f->dst);
++ 	if (!dst)
+++		return -1;
+++
+++	/* A frame goes back out of its ingress port only in hairpin mode,
+++	 * and never between isolated ports, e.g. between two stations of an
+++	 * AP with client isolation, which leaves intra-BSS relay to the bridge.
+++	 */
+++	if (src && dst == src &&
+++	    (!(src->flags & BR_HAIRPIN_MODE) || (src->flags & BR_ISOLATED)))
++ 		return -1;
++ 
++ 	if (br_vlan_fill_forward_path_mode(br, dst, path))
++--- a/net/core/dev.c
+++++ b/net/core/dev.c
++@@ -787,7 +787,7 @@
++ int dev_fill_bridge_path(struct net_device_path_ctx *ctx,
++ 			 struct net_device_path_stack *stack)
++ {
++-	const struct net_device *last_dev, *br_dev;
+++	const struct net_device *br_dev;
++ 	struct net_device_path *path;
++ 
++ 	stack->num_paths = 0;
++@@ -799,7 +799,6 @@
++ 	if (!br_dev || !br_dev->netdev_ops->ndo_fill_forward_path)
++ 		return -1;
++ 
++-	last_dev = ctx->dev;
++ 	path = dev_fwd_path(stack);
++ 	if (!path)
++ 		return -1;
++@@ -808,7 +807,8 @@
++ 	if (br_dev->netdev_ops->ndo_fill_forward_path(ctx, path) < 0)
++ 		return -1;
++ 
++-	if (!ctx->dev || last_dev == ctx->dev)
+++	/* The bridge only returns the ingress port for hairpin forwarding. */
+++	if (!ctx->dev)
++ 		return -1;
++ 
++ 	return dev_fill_forward_path_common(ctx, stack);
+-- 
+2.43.0
+
