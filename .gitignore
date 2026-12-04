@@ -37,3 +37,4 @@ git-src
 .sccache
 .vscode*
 work/refs/
+package/custom/
