@@ -3,16 +3,12 @@
 # 1) fw4: fullcone default OFF (kept as explicit opt-in switch).
 [ -f /etc/config/firewall ] && {
 	uci -q set firewall.@defaults[0].fullcone='0'
-	# 2) flowtable devices: PPPoE zones expose no physdevs, fw4 renders no
-	# flow table. Bind the pon0 underlying device to the wan zone.
-	for z in $(uci -q show firewall | grep -o "firewall\.zone[0-9]*" ); do
-		name=$(uci -q get $z.name)
-		[ "$name" = "wan" ] && {
-			uci -q list firewall | grep -q "$z.device" || \
-			uci -q add_list $z.device='pon0'
-		}
-	done
-	uci commit firewall
+	# 2) NOTE: do NOT bind pon0 into the wan zone flowtable. Binding a PON
+	# netdev makes fw4 render "flowtable ... device pon0"; the stock NPU
+	# firmware has no PON offload path and the driver stalls while holding
+	# the nf_tables commit lock -> all nft go D-state, LuCI hangs (vM5 field
+	# evidence 2026-12-05). Hardware NAT offload already works via the
+	# vendor FOE datapath (ppe/bind BND entries on production vM2/vM3).
 }
 # 3) miniupnpd: enable by default (was shipped disabled -> "no instances").
 [ -f /etc/config/upnpd ] && {
