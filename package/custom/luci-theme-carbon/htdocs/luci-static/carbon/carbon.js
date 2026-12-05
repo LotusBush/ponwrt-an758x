@@ -503,10 +503,10 @@
 		else if (mq.addListener) mq.addListener(onChange);
 	}
 
-	/* Navigation mode (simple / pro) */
+	/* Navigation mode: pro (full LuCI menu) only - Simple mode removed */
 	C.mode = {
-		get() { return store.get('carbon.mode', 'simple') === 'pro' ? 'pro' : 'simple'; },
-		set(v) { store.set('carbon.mode', v === 'pro' ? 'pro' : 'simple'); }
+		get() { return 'pro'; },
+		set(v) { store.set('carbon.mode', 'pro'); }
 	};
 
 	/* Collapsed sidebar (icon rail) — class on <html> so it applies before first paint */
@@ -1086,31 +1086,6 @@
 			collapse.addEventListener('click', () => C.sidebar.toggle());
 		}
 
-		/* mode: segmented when expanded, single icon button on the rail */
-		const modeHost = document.getElementById('cb-mode');
-		if (modeHost) {
-			modeHost.innerHTML = '';
-			const apply = (v) => {
-				C.mode.set(v);
-				seg._select(v);
-				mini.innerHTML = icon(v === 'pro' ? 'sliders' : 'sparkle');
-				mini.title = t(v === 'pro' ? 'Pro' : 'Simple') + ' · ' + t('click to switch');
-				mini.setAttribute('aria-label', mini.title);
-				if (C._navModel) C.renderNav(C._navModel);
-				if (typeof opts.onModeChange === 'function') opts.onModeChange(v);
-			};
-			const seg = segmented([
-				{ value: 'simple', label: t('Simple') },
-				{ value: 'pro', label: t('Pro') }
-			], C.mode.get(), apply);
-			const mini = h('button', { type: 'button', class: 'cb-mini' });
-			mini.addEventListener('click', () => apply(C.mode.get() === 'pro' ? 'simple' : 'pro'));
-			mini.innerHTML = icon(C.mode.get() === 'pro' ? 'sliders' : 'sparkle');
-			mini.title = t(C.mode.get() === 'pro' ? 'Pro' : 'Simple') + ' · ' + t('click to switch');
-			mini.setAttribute('aria-label', mini.title);
-			modeHost.appendChild(seg);
-			modeHost.appendChild(mini);
-		}
 
 		/* language switch — sidebar footer, bottom-left.
 		   opts.language = {

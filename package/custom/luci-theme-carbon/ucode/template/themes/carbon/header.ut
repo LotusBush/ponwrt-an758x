@@ -121,7 +121,6 @@
 						{% if (model): %}<small>{{ model }}</small>{% endif %}
 					</span>
 				</a>
-				<div class="cb-mode" id="cb-mode"></div>
 				<nav class="cb-nav" id="topmenu" style="display:none"></nav>
 				<div class="cb-sidebar-foot" id="cb-sidebar-foot"></div>
 			</aside>
