@@ -7,7 +7,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=airoha-en7581-mt7916-npu-firmware
 PKG_VERSION:=2026.12.05
-PKG_RELEASE:=2
+PKG_RELEASE:=3
 
 PKG_MAINTAINER:=saiban <saiban@ponwrt>
 PKG_LICENSE:=GPL-2.0-or-BSD-2-Clause
@@ -32,12 +32,17 @@ define Package/airoha-en7581-mt7916-npu-firmware/description
   via the DTS "firmware-name" property (an7581-npu-mt7916.dtsi).
 endef
 
-# Pure binary package: no configure/compile steps (files/ overlay is
-# installed by the default package install template).
+# Pure binary package: no configure/compile steps; install ships the
+# checked-in firmware blobs from the files/ overlay.
 define Build/Configure
 endef
 
 define Build/Compile
+endef
+
+define Package/airoha-en7581-mt7916-npu-firmware/install
+	mkdir -p $(1)/lib/firmware/airoha
+	install -m 0644 files/lib/firmware/airoha/*.bin $(1)/lib/firmware/airoha/
 endef
 
 $(eval $(call BuildPackage,airoha-en7581-mt7916-npu-firmware))
