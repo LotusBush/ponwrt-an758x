@@ -1,8 +1,0 @@
-#!/bin/sh
-# Force Carbon as the default LuCI theme (runs after theme packages' 30-* scripts).
-uci -q get luci.themes.Carbon >/dev/null 2>&1 || {
-	uci set luci.themes.Carbon=/luci-static/carbon
-}
-uci set luci.main.mediaurlbase=/luci-static/carbon
-uci commit luci
-exit 0
