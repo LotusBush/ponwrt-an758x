@@ -1,24 +1,17 @@
 # Airoha EN7581 NPU firmware, NOWIFI variant - built from ClankerNPU
-#
-# The safe bring-up image: init + tunnel offload + TR-471 cores only,
-# WiFi paths compiled out. Intended for Ethernet/PON-only offload
-# (XG-040G-MD and any AN7581 board without an Airoha-offloaded WiFi chip).
-#
-#   make SOC=AN7581 WIFI=NOWIFI CROSS=riscv-none-elf-
-# from ClankerConstruction/ClankerNPU (main, unlicensed upstream; sources
-# carry per-file SPDX headers, see work/NPU-PORT-2026-12-05.md).
-#
-# File names are variant-specific so the driver loads this image only via
-# the "firmware-name" property (target/linux/airoha/dts/an7581-npu-nowifi.dtsi);
-# the driver default name keeps pointing at the stock package files.
-
+# Safe bring-up image: init + tunnel offload + TR-471 cores only, WiFi
+# paths compiled out. For Ethernet/PON-only offload boards (XG-040G-MD).
+# Rebuild: make SOC=AN7581 WIFI=NOWIFI in work/refs/ClankerNPU, then copy
+# the two .bin outputs into files/lib/firmware/airoha/ (see NPU-PORT md).
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=airoha-en7581-nowifi-npu-firmware
 PKG_VERSION:=2026.12.05
-PKG_RELEASE:=1
+PKG_RELEASE:=2
 
 PKG_MAINTAINER:=saiban <saiban@ponwrt>
+PKG_LICENSE:=GPL-2.0-or-BSD-2-Clause
+PKG_FILES_CHECKSUMS:=1
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -34,23 +27,17 @@ endef
 define Package/airoha-en7581-nowifi-npu-firmware/description
   RISC-V NPU datapath firmware for AN7581, NOWIFI variant (no WiFi
   datapath; init + tunnel offload + TR-471), cross-built from
-  ClankerConstruction/ClankerNPU. Installs
-  /lib/firmware/airoha/en7581_nowifi_npu_rv32.bin and
-  /lib/firmware/airoha/en7581_nowifi_npu_data.bin, loaded through the
-  device tree firmware-name property of the npu node.
+  ClankerConstruction/ClankerNPU. Installed as
+  /lib/firmware/airoha/en7581_nowifi_npu_{rv32,data}.bin and selected
+  via the DTS "firmware-name" property (an7581-npu-nowifi.dtsi).
 endef
 
-define Package/airoha-en7581-nowifi-npu-firmware/install
-	$(INSTALL_DIR) $(1)/lib/firmware/airoha
-	$(CP) \
-		$(PKG_BUILD_DIR)/src/en7581_nowifi_npu_rv32.bin \
-		$(PKG_BUILD_DIR)/src/en7581_nowifi_npu_data.bin \
-		$(1)/lib/firmware/airoha
+# Pure binary package: no configure/compile steps (files/ overlay is
+# installed by the default package install template).
+define Build/Configure
 endef
 
-define Package/airoha-en7581-nowifi-npu-firmware/conffiles
-/lib/firmware/airoha/en7581_nowifi_npu_rv32.bin
-/lib/firmware/airoha/en7581_nowifi_npu_data.bin
+define Build/Compile
 endef
 
 $(eval $(call BuildPackage,airoha-en7581-nowifi-npu-firmware))
