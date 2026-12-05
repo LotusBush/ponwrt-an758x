@@ -4,6 +4,26 @@
 
 PonWrt 基于 [ImmortalWrt](https://github.com/immortalwrt/immortalwrt)，增加了对 Airoha AN7581 和 AN7583 PON 设备的支持。
 
+## 本仓库（Ponwrt AN758x）
+
+本仓库是 [pbs05/ponwrt](https://github.com/pbs05/ponwrt) 的工作分支，后者基于
+[ImmortalWrt](https://github.com/immortalwrt/immortalwrt)。
+上游：<https://github.com/pbs05/ponwrt> - <https://github.com/immortalwrt/immortalwrt>
+
+- **工作分支：** `ponwrt-mainline-hg5585f`（默认）；`master` 跟随上游基线。
+- **内核：** 6.18 主线。这是主线路线；原厂内核路线在 `ponwrt-hg5585f-5.4.55`
+  仓库（分支 `ponwrt-5.4`）。
+- **相对上游的改动：**
+  - 烽火 HG5585F-CU（AN7581）支持与板级适配。
+  - 默认 LuCI 主题改为 *Vantage*（`luci-theme-vantage` 1.3.1）；Carbon 仍安装并注册，
+    可免刷机切换主题。
+  - WiFi 为 MT7916（营销名 EN7916），走 `mt76`；NPU 卸载走主线 airoha 以太网驱动路线。
+  - base-files 与 5.4.55 树同步（上联 / 测试 LAN 默认值）。
+- **同步策略：** 用户态、主题、包集合同 5.4.55 树保持完全一致，只有内核线不同。
+
+English version: [README.md](README.md).
+
+
 ## ⚠️ 免责声明
 
 PonWrt 是一个用于研究和开发的开源光猫固件项目。

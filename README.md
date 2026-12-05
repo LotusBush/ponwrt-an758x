@@ -4,6 +4,28 @@ English | [简体中文](README_zh.md)
 
 PonWrt is based on [ImmortalWrt](https://github.com/immortalwrt/immortalwrt) and adds support for Airoha AN7581 and AN7583 PON devices.
 
+## This fork (Ponwrt AN758x)
+
+This repository is our working fork of [pbs05/ponwrt](https://github.com/pbs05/ponwrt),
+which itself is based on [ImmortalWrt](https://github.com/immortalwrt/immortalwrt).
+Upstream: <https://github.com/pbs05/ponwrt> - <https://github.com/immortalwrt/immortalwrt>
+
+- **Working branch:** `ponwrt-mainline-hg5585f` (default); `master` tracks the upstream baseline.
+- **Kernel:** 6.18 mainline. This is the mainline route; the vendor-kernel route lives in
+  `ponwrt-hg5585f-5.4.55` (branch `ponwrt-5.4`).
+- **Changes vs upstream:**
+  - FiberHome HG5585F-CU (AN7581) support and board bring-up work.
+  - Default LuCI theme switched to *Vantage* (`luci-theme-vantage` 1.3.1); Carbon remains
+    installed and registered, so themes can be switched without reflashing.
+  - WiFi is MT7916 (marketed as EN7916) via `mt76`; NPU offload follows the mainline
+    airoha ethernet driver route.
+  - base-files synced with the 5.4.55 tree (uplink / test-LAN defaults).
+- **Sync policy:** userland, themes and package set are kept identical to the 5.4.55 tree;
+  only the kernel line differs.
+
+Chinese version: [README_zh.md](README_zh.md).
+
+
 ## ⚠️ Disclaimer
 
 PonWrt is an open-source firmware project intended for research and development.
