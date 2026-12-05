@@ -1,0 +1,141 @@
+{#
+	PonWrt Optics — a clean ucode-LuCI theme for PonWrt (HG5585F / AN7581).
+	Framework contract follows luci-theme-bootstrap / luci-theme-kucat:
+	core header includes themes/<theme>/header, core footer includes
+	themes/<theme>/footer, sysauth renders the login shell.
+	Licensed to the public under the Apache License 2.0.
+-#}
+
+{%
+	import { getuid, getspnam } from 'luci.core';
+	import { access, stat } from 'fs';
+	import { cursor } from 'uci';
+
+	const hostname = striptags(ubus.call('system', 'board')?.hostname ?? '?');
+	// First-child routes keep the entry URL while resolving to a deeper page.
+	const page_path = length(ctx.path) > length(ctx.request_path) ? ctx.path : ctx.request_path;
+
+	// Theme config: /etc/config/ponwrt drives palette + behaviour.
+	let mode = 'auto';
+	let primary = '#1677ff';
+	let accent = '#ff7d00';
+	let sidebar = '1';
+	let blur = '12';
+	let opacity = '0.72';
+	if (access('/etc/config/ponwrt')) {
+		let cfg = cursor();
+		let v;
+		v = cfg.get_first('ponwrt', 'global', 'mode');
+		if (v == 'auto' || v == 'light' || v == 'dark') mode = v;
+		v = cfg.get_first('ponwrt', 'global', 'primary');
+		if (type(v) == 'string' && match(v, /^#[0-9a-fA-F]{6}$/)) primary = lc(v);
+		v = cfg.get_first('ponwrt', 'global', 'accent');
+		if (type(v) == 'string' && match(v, /^#[0-9a-fA-F]{6}$/)) accent = lc(v);
+		v = cfg.get_first('ponwrt', 'global', 'sidebar');
+		if (v == '0' || v == '1') sidebar = v;
+		v = cfg.get_first('ponwrt', 'global', 'blur');
+		if (type(v) == 'string' && match(v, /^(0|[1-9][0-9]*)$/)) blur = v;
+		v = cfg.get_first('ponwrt', 'global', 'opacity');
+		if (type(v) == 'string' && match(v, /^0(\.[0-9]+)?|1$/)) opacity = v;
+	}
+
+	// Cache-bust the theme CSS: uhttpd serves cascade.css with no version
+	// tag, so browsers keep stale styles after a deploy. Key on file mtime.
+	let cssv = stat('/www' + media + '/css/cascade.css')?.mtime ?? 0;
+
+	http.prepare_content('text/html; charset=UTF-8');
+%}
+<!DOCTYPE html>
+<html lang="{{ dispatcher.lang }}" data-theme="{{ mode }}">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+	<meta name="robots" content="noindex, nofollow">
+	<meta name="theme-color" content="{{ primary }}">
+	<meta name="format-detection" content="telephone=no, email=no">
+	<title>{{ hostname }}{{ node?.title ? ` - ${striptags(node.title)}` : '' }} - LuCI</title>
+	<link rel="icon" href="{{ media }}/img/logo.svg" type="image/svg+xml">
+	<link rel="apple-touch-icon" href="{{ media }}/img/logo.svg">
+	<link rel="stylesheet" href="{{ media }}/css/cascade.css?v={{ cssv }}">
+	<style title="text/css">
+		:root {
+			--pw-primary: {{ primary }};
+			--pw-accent: {{ accent }};
+			--pw-blur: {{ blur }}px;
+			--pw-opacity: {{ opacity }};
+		}
+		{% if (mode != 'auto'): %}
+		html { color-scheme: {{ mode }}; }
+		{% endif %}
+	</style>
+	<script src="{{ dispatcher.build_url('admin/translations', dispatcher.lang) }}?v={{ version.luciversion }}"></script>
+	<script src="{{ resource }}/cbi.js?v={{ version.luciversion }}"></script>
+	<script>
+		(function () {
+			/* Persisted choice overrides the uci default before first paint. */
+			var m = null;
+			try { m = localStorage.getItem('ponwrt-theme'); } catch (e) {}
+			if (m == 'light' || m == 'dark') {
+				document.documentElement.setAttribute('data-theme', m);
+				document.documentElement.style.colorScheme = m;
+			}
+		})();
+	</script>
+</head>
+
+<body class="lang_{{ dispatcher.lang }}{% if (ctx.authsession): %} logged-in{% endif %}{% if (blank_page): %} pw-login-page{% endif %}"
+	data-page="{{ entityencode(join('-', page_path), true) }}">
+
+	{% if (!blank_page): %}
+	{% if (sidebar == '1'): %}
+	<nav class="pw-sidebar" id="mainmenu">
+		<div class="pw-brand">
+			<a href="/"><img class="pw-brand-logo" src="{{ media }}/img/logo.svg" alt="logo">
+				<span class="pw-brand-name">{{ hostname }}</span></a>
+		</div>
+		<div class="pw-nav" id="mainmenu-inner"></div>
+	</nav>
+	<div class="pw-scrim" id="pwScrim"></div>
+	{% endif %}
+
+	<div class="pw-main">
+		<header class="pw-header">
+			<div class="pw-header-inner">
+				<button type="button" class="showSide" aria-label="{{ entityencode(_('Toggle navigation'), true) }}" aria-controls="mainmenu" aria-expanded="false"></button>
+				<div class="header-right">
+					<button type="button" class="pw-theme-toggle" id="pwThemeToggle" title="{{ entityencode(_('Toggle theme'), true) }}" aria-label="{{ entityencode(_('Toggle theme'), true) }}"></button>
+					<div class="status" id="indicators"></div>
+				</div>
+			</div>
+		</header>
+
+		<div id="maincontent" class="container">
+			{% if (getuid() == 0 && getspnam('root')?.pwdp === ''): %}
+			<div class="alert-message warning">
+				<h4>{{ _('No password set!') }}</h4>
+				<p>{{ _('There is no password set on this router. Please configure a root password to protect the web interface.') }}</p>
+				{% if (dispatcher.lookup("admin/system/admin")): %}
+				<div class="right"><a class="btn" href="{{ dispatcher.build_url("admin/system/admin") }}">{{ _('Go to password configuration...') }}</a></div>
+				{% endif %}
+			</div>
+			{% endif %}
+
+			{% if (ubus.call('system', 'board')?.rootfs_type == "initramfs"): %}
+			<div class="alert-message warning">
+				<h4>{{ _('System running in recovery (initramfs) mode.') }}</h4>
+				<p>{{ _('No changes to settings will be stored and are lost after rebooting. This mode should only be used to install a firmware upgrade') }}</p>
+				{% if (dispatcher.lookup("admin/system/flash")): %}
+				<div class="right"><a class="btn" href="{{ dispatcher.build_url("admin/system/flash") }}">{{ _('Go to firmware upgrade...') }}</a></div>
+				{% endif %}
+			</div>
+			{% endif %}
+
+			<noscript>
+				<div class="alert-message warning">
+					<h4>{{ _('JavaScript required!') }}</h4>
+					<p>{{ _('You must enable JavaScript in your browser or LuCI will not work properly.') }}</p>
+				</div>
+			</noscript>
+
+			<div id="tabmenu" style="display:none"></div>
+		{% endif %}

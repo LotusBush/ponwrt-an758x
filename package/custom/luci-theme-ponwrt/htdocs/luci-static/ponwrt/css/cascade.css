@@ -1,0 +1,2552 @@
+/*!
+ * luci-theme-ponwrt — PonWrt Optics
+ * A modern LuCI theme for PonWrt (HG5585F / AN7581).
+ * Design: deep ocean + amber optics, glass panels, card sections.
+ * Covers the full LuCI DOM contract (cbi.*, table.*, tabs, indicators,
+ * modal, tooltips, ifacebox, zonebadge, uci-change) for ucode LuCI.
+ * Licensed to the public under the Apache License 2.0.
+ */
+
+/* ===== Design tokens ===== */
+:root {
+	/* Crisp blue/white palette (reference: Ant Design style) */
+	--pw-primary: #1677ff;
+	--pw-accent: #ff7d00;
+
+	--pw-primary-h: 212;
+	--pw-primary-soft: hsl(212 100% 95%);
+	--pw-accent-soft: hsl(27 100% 93%);
+
+	--pw-bg: #f5f7fa;
+	--pw-surface: #ffffff;
+	--pw-surface-2: #f1f3f6;
+	--pw-sidebar: #ffffff;
+	--pw-sidebar-text: #4b5563;
+	--pw-sidebar-muted: #8892a0;
+	--pw-text: #223041;
+	--pw-text-muted: #64748b;
+	--pw-border: #d8e1ea;
+	--pw-border-strong: #c2ccd6;
+	--pw-shadow: 0 1px 3px rgba(31, 60, 90, 0.09), 0 4px 14px rgba(31, 60, 90, 0.06);
+	--pw-shadow-lg: 0 4px 10px rgba(31, 60, 90, 0.13), 0 12px 34px rgba(31, 60, 90, 0.11);
+
+	--pw-radius: 10px;
+	--pw-radius-sm: 6px;
+	--pw-blur: 12px;
+	--pw-opacity: 0.72;
+
+	--pw-danger: #ef4444;
+	--pw-warning: #f59e0b;
+	--pw-success: #22c55e;
+	--pw-info: #1677ff;
+
+	--pw-font: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", Helvetica, Arial, sans-serif;
+	--pw-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+	--pw-sidebar-w: 15rem;
+	color-scheme: light;
+}
+
+/* Explicit dark mode */
+html[data-theme="dark"] {
+	--pw-bg: #0f1419;
+	--pw-surface: #161b22;
+	--pw-surface-2: #1b2129;
+	--pw-sidebar: #12171d;
+	--pw-sidebar-text: #c9d1d9;
+	--pw-sidebar-muted: #7d8996;
+	--pw-text: #d5dde6;
+	--pw-text-muted: #8b98a5;
+	--pw-border: #2a3138;
+	--pw-border-strong: #384049;
+	--pw-shadow: 0 1px 3px rgba(0, 0, 0, 0.35), 0 4px 14px rgba(0, 0, 0, 0.30);
+	--pw-shadow-lg: 0 4px 10px rgba(0, 0, 0, 0.45), 0 12px 34px rgba(0, 0, 0, 0.40);
+	--pw-primary: #3b82f6;
+	--pw-accent: #fb923c;
+	--pw-primary-soft: hsl(212 60% 18%);
+	--pw-accent-soft: hsl(27 55% 18%);
+	color-scheme: dark;
+}
+
+/* Auto mode follows the OS */
+@media (prefers-color-scheme: dark) {
+	html[data-theme="auto"] {
+		--pw-bg: #0f1419;
+		--pw-surface: #161b22;
+		--pw-surface-2: #1b2129;
+		--pw-sidebar: #12171d;
+		--pw-sidebar-text: #c9d1d9;
+		--pw-sidebar-muted: #7d8996;
+		--pw-text: #d5dde6;
+		--pw-text-muted: #8b98a5;
+		--pw-border: #2a3138;
+		--pw-border-strong: #384049;
+		--pw-shadow: 0 1px 3px rgba(0, 0, 0, 0.35), 0 4px 14px rgba(0, 0, 0, 0.30);
+		--pw-shadow-lg: 0 4px 10px rgba(0, 0, 0, 0.45), 0 12px 34px rgba(0, 0, 0, 0.40);
+		--pw-primary-soft: hsl(212 60% 18%);
+		--pw-primary: #3b82f6;
+		--pw-accent: #fb923c;
+		--pw-accent-soft: hsl(27 55% 18%);
+		color-scheme: dark;
+	}
+}
+
+/* ===== Reset / base ===== */
+* { box-sizing: border-box; }
+
+html, body {
+	margin: 0;
+	padding: 0;
+	min-height: 100vh;
+}
+
+body {
+	background: var(--pw-bg);
+	color: var(--pw-text);
+	font-family: var(--pw-font);
+	font-size: 14px;
+	line-height: 1.55;
+	-webkit-font-smoothing: antialiased;
+}
+
+a {
+	color: var(--pw-primary);
+	text-decoration: none;
+	border-radius: var(--pw-radius-sm);
+}
+
+a:hover { text-decoration: none; color: var(--pw-accent); }
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+	outline: 2px solid var(--pw-accent);
+	outline-offset: 2px;
+}
+
+h1, h2, h3, h4 {
+	color: var(--pw-text);
+	font-weight: 600;
+	line-height: 1.3;
+}
+
+h2[name="content"] {
+	margin: 1.1rem 0 0.6rem;
+	font-size: 1.35rem;
+}
+
+code, var, pre {
+	font-family: var(--pw-mono);
+	font-size: 0.92em;
+}
+
+var {
+	font-style: normal;
+	background: var(--pw-primary-soft);
+	color: var(--pw-text);
+	padding: 0.12em 0.42em;
+	border-radius: 4px;
+	display: inline-block;
+}
+
+img { max-width: 100%; }
+
+.visually-hidden {
+	position: absolute;
+	width: 1px; height: 1px;
+	margin: -1px; padding: 0;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+}
+
+/* ===== Layout: sidebar ===== */
+.pw-sidebar {
+	position: fixed;
+	top: 0; left: 0; bottom: 0;
+	width: var(--pw-sidebar-w);
+	background: var(--pw-sidebar);
+	color: var(--pw-sidebar-text);
+	border-right: 1px solid var(--pw-border);
+	display: flex;
+	flex-direction: column;
+	z-index: 40;
+	overflow-y: auto;
+}
+
+.pw-brand {
+	padding: 1.15rem 1.25rem;
+	border-bottom: 1px solid var(--pw-border);
+}
+
+.pw-brand a {
+	display: flex;
+	align-items: center;
+	gap: 0.6rem;
+	color: var(--pw-text);
+}
+
+.pw-brand-logo { width: 26px; height: 26px; }
+
+.pw-brand-name {
+	font-weight: 700;
+	font-size: 1.02rem;
+	letter-spacing: 0.02em;
+}
+
+.pw-nav { flex: 1; padding: 0.4rem 0.55rem 1.2rem; }
+
+.pw-nav-root,
+.pw-nav-sub {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+/* Submenus are toggled via inline display by menu-ponwrt.js. */
+
+.pw-nav-link {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem;
+	color: var(--pw-sidebar-text);
+	padding: 0.62rem 0.75rem;
+	border-radius: var(--pw-radius-sm);
+	font-size: 0.92rem;
+	transition: background 0.15s ease;
+}
+
+.pw-nav-link:hover {
+	background: var(--pw-primary-soft);
+	color: var(--pw-primary);
+}
+
+.pw-nav-sub .pw-nav-link { padding-left: 1.4rem; font-size: 0.87rem; color: var(--pw-sidebar-muted); }
+.pw-nav-group > .pw-nav-link { font-weight: 600; }
+.pw-nav-group.open > .pw-nav-link .pw-nav-caret {
+	transform: rotate(-90deg) translateX(3px);
+}
+
+.pw-nav-link.active {
+	background: var(--pw-primary-soft);
+	color: var(--pw-primary);
+	font-weight: 600;
+}
+
+.pw-nav-caret {
+	width: 0; height: 0;
+	border: 4px solid transparent;
+	border-top-color: currentColor;
+	transform: translateY(2px);
+	transition: transform 0.2s ease;
+}
+
+.pw-nav li.open > .pw-nav-link .pw-nav-caret {
+	transform: rotate(-90deg) translateX(3px);
+}
+
+.pw-scrim {
+	position: fixed;
+	inset: 0;
+	background: rgba(10, 20, 30, 0.45);
+	backdrop-filter: blur(2px);
+	opacity: 0;
+	pointer-events: none;
+	z-index: 39;
+	transition: opacity 0.25s ease;
+}
+
+.pw-scrim.pw-scrim-active {
+	opacity: 1;
+	pointer-events: auto;
+}
+
+/* ===== Layout: main ===== */
+.pw-main {
+	margin-left: var(--pw-sidebar-w);
+	min-height: 100vh;
+	display: flex;
+	flex-direction: column;
+}
+
+.pw-header {
+	position: sticky;
+	top: 0;
+	z-index: 30;
+	background: hsl(210 44% 98% / var(--pw-opacity));
+	backdrop-filter: blur(var(--pw-blur));
+	-webkit-backdrop-filter: blur(var(--pw-blur));
+	border-bottom: 1px solid var(--pw-border);
+}
+
+html[data-theme="dark"] .pw-header {
+	background: hsl(215 30% 12% / var(--pw-opacity));
+}
+
+@media (prefers-color-scheme: dark) {
+	html[data-theme="auto"] .pw-header { background: hsl(215 30% 12% / var(--pw-opacity)); }
+}
+
+.pw-header-inner {
+	display: flex;
+	align-items: center;
+	gap: 0.9rem;
+	padding: 0.55rem 1.4rem;
+}
+
+.showSide {
+	display: none;
+	width: 2.4rem; height: 2.4rem;
+	border: 0;
+	background: transparent;
+	cursor: pointer;
+}
+
+.showSide::before {
+	content: "\2630";
+	display: block;
+	font-size: 1.35rem;
+	line-height: 1.4;
+	color: var(--pw-text);
+}
+
+/* Theme toggle: sun in light, moon in dark */
+.pw-theme-toggle {
+	width: 2.4rem; height: 2.4rem;
+	border: 0;
+	background: transparent;
+	border-radius: 8px;
+	cursor: pointer;
+	line-height: 1;
+}
+
+.pw-theme-toggle:hover { background: var(--pw-primary-soft); }
+
+.pw-theme-toggle::before {
+	content: "\2600";
+	display: block;
+	font-size: 1.3rem;
+	color: var(--pw-text);
+}
+
+html[data-theme="dark"] .pw-theme-toggle::before { content: "\263D"; }
+
+@media (prefers-color-scheme: dark) {
+	html[data-theme="auto"] .pw-theme-toggle::before { content: "\263D"; }
+}
+
+.pw-header .status, #indicators {
+	flex: 1;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.45rem;
+	align-items: center;
+}
+
+#indicators span[data-indicator] {
+	background: var(--pw-primary-soft);
+	color: var(--pw-text);
+	padding: 0.32rem 0.62rem;
+	border-radius: 999px;
+	font-size: 0.85rem;
+}
+
+#indicators span[data-indicator="media_error"] {
+	background: hsl(36 75% 55%);
+	color: #fff;
+}
+
+#indicators span[data-style="inactive"] {
+	background: var(--pw-surface-2);
+	color: var(--pw-text-muted);
+	border: 1px solid var(--pw-border);
+}
+
+#indicators span[data-clickable] { cursor: pointer; }
+
+.pw-logout {
+	display: inline-block;
+	width: 2.3rem; height: 2.3rem;
+	border-radius: 999px;
+	background: var(--pw-surface-2);
+	border: 1px solid var(--pw-border);
+}
+
+.pw-logout::before {
+	content: "⏻";
+	display: block;
+	text-align: center;
+	line-height: 2.3rem;
+	font-size: 1.05rem;
+	color: var(--pw-text-muted);
+}
+
+.pw-logout:hover::before { color: var(--pw-danger); }
+
+#maincontent {
+	flex: 1;
+	padding: 1.1rem 1.4rem 2rem;
+}
+
+#maincontent .container { max-width: 68rem; }
+
+/* ===== Alerts ===== */
+.alert-message {
+	margin: 0.9rem 0;
+	padding: 0.85rem 1.1rem;
+	border-radius: var(--pw-radius);
+	border: 1px solid var(--pw-border);
+	background: var(--pw-surface);
+	box-shadow: var(--pw-shadow);
+}
+
+.alert-message h4 { margin: 0 0 0.35rem; }
+.alert-message p { margin: 0.2rem 0; }
+.alert-message .right { text-align: right; margin-top: 0.4rem; }
+
+.alert-message.warning {
+	border-color: hsl(45 60% 70%);
+	background: var(--pw-accent-soft);
+}
+
+.alert-message.warning h4 { color: var(--pw-warning); }
+
+.alert-message.error {
+	border-color: hsl(0 55% 65%);
+	background: hsl(0 70% 96%);
+}
+
+.alert-message.error h4 { color: var(--pw-danger); }
+
+html[data-theme="dark"] .alert-message.error { background: hsl(0 35% 20%); }
+
+.alert-message.notice { background: var(--pw-primary-soft); }
+
+/* ===== Sections (cards) ===== */
+.cbi-map { margin-bottom: 1.2rem; }
+
+.cbi-map-descr,
+.cbi-section-descr {
+	color: var(--pw-text-muted);
+	font-size: 0.92rem;
+	margin: 0.35rem 0 0.8rem;
+}
+
+.cbi-mapdesc { margin-bottom: 0.8rem; }
+
+.cbi-section {
+	background: var(--pw-surface);
+	border: 1px solid var(--pw-border);
+	border-radius: var(--pw-radius);
+	box-shadow: var(--pw-shadow);
+	margin: 0.8rem 0;
+	padding: 1rem 1.1rem;
+}
+
+.cbi-section > h3,
+.cbi-section-node > h3 {
+	margin: 0.2rem 0 0.8rem;
+	font-size: 1.05rem;
+	padding-bottom: 0.45rem;
+	border-bottom: 1px solid var(--pw-border);
+}
+
+.cbi-section-node {
+	padding: 0;
+	background: transparent;
+	border: 0;
+}
+
+.cbi-section-table,
+.cbi-section-node > .table,
+.table.cbi-section-table {
+	width: 100%;
+	border-collapse: separate;
+	border-spacing: 0;
+}
+
+/* rows */
+.cbi-section-table-row {
+	border-bottom: 1px solid var(--pw-border);
+}
+
+.cbi-section-table-row:last-child { border-bottom: 0; }
+
+.cbi-section-table-row > .td {
+	padding: 0.62rem 0.7rem;
+	vertical-align: middle;
+}
+
+.cbi-section-table-row.uci-change-mod { background: var(--pw-accent-soft); }
+.cbi-section-table-row.uci-change-add { background: hsl(120 60% 94%); }
+.cbi-section-table-row.uci-change-del { background: hsl(0 70% 96%); }
+
+html[data-theme="dark"] .cbi-section-table-row.uci-change-add { background: hsl(120 25% 20%); }
+html[data-theme="dark"] .cbi-section-table-row.uci-change-del { background: hsl(0 30% 20%); }
+
+/* generic table */
+.table { width: 100%; border-collapse: collapse; }
+
+.table .td, .table .th {
+	padding: 0.55rem 0.7rem;
+	border-bottom: 1px solid var(--pw-border);
+	text-align: left;
+	vertical-align: middle;
+}
+
+.table .th {
+	font-weight: 600;
+	color: var(--pw-text-muted);
+	font-size: 0.88rem;
+	background: var(--pw-surface-2);
+}
+
+.cbi-section-thead .th,
+.cbi-section-tbody .td,
+.cbi-section-tfoot .td { padding: 0.6rem 0.7rem; }
+
+/* value rows */
+.cbi-value {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 0.9rem;
+	padding: 0.55rem 0;
+	border-bottom: 1px solid var(--pw-border);
+	align-items: center;
+}
+
+.cbi-value:last-child,
+.cbi-value.cbi-value-last { border-bottom: 0; }
+
+.cbi-value-title {
+	flex: 0 1 32%;
+	min-width: 10rem;
+	color: var(--pw-text);
+	font-weight: 500;
+	font-size: 0.95rem;
+}
+
+.cbi-value-description {
+	font-size: 0.83rem;
+	color: var(--pw-text-muted);
+	width: 100%;
+	padding-left: 0.15rem;
+}
+
+.cbi-value-field {
+	flex: 1;
+	min-width: 10rem;
+}
+
+.cbi-value-field input[type="text"],
+.cbi-value-field input[type="password"],
+.cbi-value-field textarea,
+.cbi-value-field select,
+input.cbi-input-text, input.cbi-input-password,
+input.cbi-input-user, textarea.cbi-input-textarea,
+select.cbi-input-select {
+	width: 100%;
+	background: var(--pw-surface);
+	color: var(--pw-text);
+	border: 1px solid var(--pw-border-strong);
+	border-radius: var(--pw-radius-sm);
+	padding: 0.5rem 0.7rem;
+	font-family: inherit;
+	font-size: 0.92rem;
+	transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+
+.cbi-value-field input:focus,
+.cbi-value-field textarea:focus,
+.cbi-value-field select:focus {
+	border-color: var(--pw-primary);
+	box-shadow: 0 0 0 3px hsl(212 100% 50% / 0.18);
+	outline: none;
+}
+
+input[disabled] { background: var(--pw-surface-2); color: var(--pw-text-muted); }
+
+input[type="checkbox"], input[type="radio"] {
+	width: 1.05rem; height: 1.05rem;
+	accent-color: var(--pw-primary);
+	vertical-align: middle;
+	margin-right: 0.4rem;
+}
+
+.cbi-input-radio, .cbi-input-checkbox { display: inline-flex; align-items: center; }
+
+.cbi-section-create, .cbi-section-actions { margin: 0.4rem 0; }
+
+.cbi-page-actions {
+	text-align: right;
+	padding: 1rem 0 0.2rem;
+}
+
+.cbi-page-actions .cbi-button + .cbi-button { margin-left: 0.45rem; }
+
+/* ===== Buttons ===== */
+.btn, .cbi-button {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	background: var(--pw-surface-2);
+	color: var(--pw-text);
+	border: 1px solid var(--pw-border-strong);
+	border-radius: var(--pw-radius-sm);
+	padding: 0.5rem 0.95rem;
+	font-size: 0.9rem;
+	font-family: inherit;
+	cursor: pointer;
+	transition: background 0.15s ease, transform 0.06s ease;
+}
+
+.btn:hover, .cbi-button:hover { background: var(--pw-border); }
+.btn:active, .cbi-button:active { transform: translateY(1px); }
+
+.btn[disabled], .cbi-button[disabled] {
+	opacity: 0.55;
+	pointer-events: none;
+}
+
+.cbi-button-apply, .cbi-button-positive, .cbi-button-add, .cbi-button-save, .cbi-button-edit {
+	background: var(--pw-primary);
+	border-color: var(--pw-primary);
+	color: #ffffff;
+}
+
+.cbi-button-apply:hover, .cbi-button-positive:hover, .cbi-button-add:hover,
+.cbi-button-save:hover, .cbi-button-edit:hover {
+	background: hsl(212 85% 40%);
+	border-color: hsl(212 85% 40%);
+	color: #fff;
+}
+
+.cbi-button-apply.important, .btn.important {
+	background: var(--pw-accent);
+	border-color: var(--pw-accent);
+	color: #fff;
+}
+
+.cbi-button-apply.important:hover { background: hsl(27 100% 45%); }
+
+.cbi-button-remove, .cbi-button-negative {
+	background: var(--pw-danger);
+	border-color: var(--pw-danger);
+	color: #fff;
+}
+
+.cbi-button-remove:hover, .cbi-button-negative:hover { background: hsl(0 58% 42%); }
+
+.cbi-button-down, .cbi-button-up, .cbi-button-help, .cbi-button-info, .btn.info {
+	background: var(--pw-surface);
+	color: var(--pw-text);
+	border-color: var(--pw-border-strong);
+}
+
+.btn.small { padding: 0.28rem 0.55rem; font-size: 0.82rem; }
+.btn.large { padding: 0.72rem 1.25rem; font-size: 1rem; }
+
+.btn .close, .alert-message .close, .btn.active { font-weight: 600; }
+
+/* ===== Tabs (official geometry: 25px tabs seated on the bottom baseline) ===== */
+#tabmenu { margin: 0.3rem 0 0.6rem; }
+
+.tabs {
+	list-style: none;
+	display: flex;
+	flex-wrap: wrap;
+	background: linear-gradient(var(--pw-surface) 28px, var(--pw-border) 28px);
+	background-size: 1px 29px;
+	background-position: left bottom;
+	margin: 0 -5px 12px;
+	padding: 0 2px;
+}
+
+.tabs > li {
+	flex: 0 1 auto;
+	display: flex;
+	align-items: center;
+	height: 25px;
+	max-width: 48%;
+	margin: 4px 2px 0;
+	background: var(--pw-surface-2);
+	border: 1px solid var(--pw-border);
+	border-bottom: none;
+	border-radius: 4px 4px 0 0;
+	color: var(--pw-text-muted);
+}
+
+.tabs > li > a {
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	line-height: 25px;
+	padding: 4px 8px;
+	color: inherit;
+	text-decoration: none;
+}
+
+.tabs > li:not(.active):hover {
+	background: var(--pw-surface);
+	color: var(--pw-text);
+}
+
+.tabs > li.active {
+	background: var(--pw-primary);
+	border-color: var(--pw-primary);
+	color: #fff;
+}
+
+.tabs > li.active > a { color: #fff; font-weight: 600; }
+
+.tabs .menu-dropdown, .tabs a.menu:after, .tabs li.open.menu .menu { display: inline-block; }
+.tabs li.open a.menu:after { content: "▾"; margin-left: 0.3rem; }
+
+
+/* ===== Dropdown / select (full official contract) ===== */
+.cbi-dropdown {
+	display: inline-flex !important;
+	height: auto;
+	position: relative;
+	padding: 0 !important;
+	cursor: pointer;
+	min-width: 8rem;
+	background: var(--pw-surface);
+	border: 1px solid var(--pw-border-strong);
+	border-radius: var(--pw-radius-sm);
+	color: var(--pw-text);
+}
+
+.cbi-dropdown > ul {
+	list-style: none;
+	margin: 0 !important;
+	padding: 0.3rem 0.35rem;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem;
+	width: 100%;
+	overflow: hidden;
+}
+
+/* contract: li hidden by default; only displayed items show */
+.cbi-dropdown > ul > li {
+	display: none;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	align-items: center;
+	align-self: center;
+	flex-shrink: 1;
+	flex-grow: 1;
+	color: inherit;
+}
+
+.cbi-dropdown:not(.btn):not(.cbi-button) > ul > li {
+	min-height: 20px;
+	padding: 0.25rem;
+	color: var(--pw-text);
+	font-size: 0.86rem;
+}
+
+.cbi-dropdown > ul > li[display],
+.cbi-dropdown[open] > ul.preview,
+.cbi-dropdown[open] > ul.dropdown > li,
+.cbi-dropdown[multiple] > ul > li > label,
+.cbi-dropdown[multiple][open] > ul.dropdown > li,
+.cbi-dropdown[multiple][more] > .more,
+.cbi-dropdown[multiple][empty] > .more {
+	flex-grow: 1;
+	display: flex !important;
+}
+
+.cbi-dropdown > ul > li[display] {
+	background: var(--pw-primary-soft);
+	border-radius: 4px;
+	padding: 0.15rem 0.5rem;
+	font-size: 0.86rem;
+}
+
+.cbi-dropdown > ul.preview {
+	display: none;
+	flex-wrap: nowrap;
+}
+
+.cbi-dropdown > .open,
+.cbi-dropdown > .more {
+	flex-grow: 0;
+	flex-shrink: 0;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	text-align: center;
+	line-height: 2em;
+	padding: 0 0.3em;
+	color: var(--pw-text-muted);
+}
+
+.cbi-dropdown.cbi-button > .open,
+.cbi-dropdown.btn > .open {
+	padding: 0 0.5em;
+	margin-left: 0.5em;
+	border-left: 1px solid;
+}
+
+.cbi-dropdown.cbi-button > ul:not(.dropdown),
+.cbi-dropdown.btn > ul:not(.dropdown) {
+	margin: 0 0 0 13px !important;
+}
+
+.cbi-dropdown.cbi-button.spinning > ul:not(.dropdown),
+.cbi-dropdown.btn.spinning > ul:not(.dropdown) {
+	margin: 0 !important;
+}
+
+.cbi-dropdown > .more,
+.cbi-dropdown:not(.btn):not(.cbi-button) > ul > li[placeholder] {
+	display: none;
+	color: var(--pw-text-muted);
+	font-size: 0.82rem;
+}
+
+.cbi-dropdown[empty] > ul:not(.preview) { max-width: 1px; }
+
+.cbi-dropdown > ul > li .hide-open { display: block; display: initial; }
+.cbi-dropdown > ul > li .hide-close { display: none; }
+
+.cbi-dropdown > ul > li[display]:not([display="0"]) {
+	border-left: 1px solid var(--pw-border);
+	margin-left: 0.2rem;
+}
+
+.cbi-dropdown > ul > li img {
+	vertical-align: middle;
+	margin-right: 0.25em;
+	max-height: 1.6em;
+	width: auto;
+}
+
+.cbi-dropdown > ul > li > form {
+	display: none;
+	margin: 0;
+	padding: 0;
+	pointer-events: none;
+}
+
+.cbi-dropdown > ul > li > form > input[type="checkbox"] { margin: 0 0.25em 0 0; }
+
+.cbi-dropdown > ul > li input[type="text"] { height: 20px; }
+
+.cbi-dropdown[open] {
+	position: relative;
+	border-color: var(--pw-primary);
+}
+
+.cbi-dropdown[open] > ul.dropdown {
+	display: block;
+	position: absolute;
+	left: 0;
+	top: 100%;
+	z-index: 1100;
+	min-width: 100%;
+	width: auto;
+	max-width: none;
+	max-height: 16rem;
+	background: var(--pw-surface);
+	border: 1px solid var(--pw-border-strong);
+	border-radius: var(--pw-radius-sm);
+	box-shadow: var(--pw-shadow-lg);
+	overflow-y: auto;
+	display: block;
+}
+
+.cbi-dropdown[open] > ul.dropdown > li {
+	background: transparent;
+	padding: 0.45rem 0.7rem;
+	display: block;
+	border-bottom: 1px solid var(--pw-border);
+	min-height: 20px;
+}
+
+.cbi-dropdown[open] > ul.dropdown > li:hover,
+.cbi-dropdown[open] > ul.dropdown > li[selected] {
+	background: var(--pw-primary-soft);
+}
+
+.cbi-dropdown[open] > ul.dropdown > li[unselectable] { color: var(--pw-text-muted); }
+
+.cbi-dropdown[optional][open] > ul.dropdown > li[placeholder] { display: block; }
+
+.cbi-dropdown.btn, .cbi-dropdown.cbi-button {
+	padding: 0 !important;
+}
+
+.cbi-dropdown.cbi-button { background: var(--pw-surface); }
+
+.cbi-select {
+	display: inline-flex;
+	min-width: 9rem;
+	background: var(--pw-surface);
+	border: 1px solid var(--pw-border-strong);
+	border-radius: var(--pw-radius-sm);
+}
+
+.cbi-select select {
+	border: 0;
+	background: transparent;
+	color: var(--pw-text);
+	padding: 0.45rem 0.6rem;
+	width: 100%;
+}
+
+/* ===== Dynlist ===== */
+.cbi-dynlist {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.3rem;
+	border: 1px solid var(--pw-border-strong);
+	border-radius: var(--pw-radius-sm);
+	background: var(--pw-surface);
+	padding: 0.4rem;
+	min-width: 10rem;
+}
+
+.cbi-dynlist > .item {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	background: var(--pw-primary-soft);
+	border-radius: 4px;
+	padding: 0.22rem 0.5rem;
+}
+
+.cbi-dynlist > .item > span { flex: 1; }
+
+.cbi-dynlist > .item::after {
+	content: "×";
+	font-weight: 700;
+	color: var(--pw-danger);
+	cursor: pointer;
+	margin-left: 0.2rem;
+}
+
+.cbi-dynlist > .add-item { display: flex; gap: 0.3rem; width: 100%; }
+.cbi-dynlist > .add-item > input { flex: 1; width: auto; }
+
+/* ===== Progressbar ===== */
+.cbi-progressbar {
+	position: relative;
+	height: 0.95rem;
+	background: var(--pw-surface-2);
+	border: 1px solid var(--pw-border);
+	border-radius: 999px;
+	overflow: hidden;
+}
+
+.cbi-progressbar > div {
+	background: var(--pw-primary);
+	height: 100%;
+	transition: width 0.25s ease;
+}
+
+.cbi-progressbar::before {
+	position: absolute;
+	right: 0.5rem; top: 0;
+	content: attr(title);
+	font-size: 0.72rem;
+	line-height: 0.95rem;
+	color: var(--pw-text);
+	z-index: 2;
+}
+
+/* ===== Modal ===== */
+#modal_overlay {
+	position: fixed;
+	inset: 0;
+	z-index: 100;
+	display: none;
+	background: rgba(9, 17, 26, 0.55);
+	backdrop-filter: blur(3px);
+	overflow-y: auto;
+}
+
+body.modal-overlay-active #modal_overlay { display: block; }
+
+.modal {
+	position: relative;
+	top: 6vh;
+	margin: 0 auto;
+	max-width: 38rem;
+	background: var(--pw-surface);
+	border-radius: var(--pw-radius);
+	box-shadow: var(--pw-shadow-lg);
+	padding: 1.4rem 1.5rem;
+}
+
+.modal h4 {
+	margin: 0 0 0.9rem;
+	font-size: 1.15rem;
+}
+
+.modal .btn, .modal .cbi-button { margin-top: 0.2rem; }
+
+.uci-dialog var { display: inline-block; margin: 0.12rem 0; }
+.uci-dialog var ins { color: var(--pw-success); text-decoration: none; }
+.uci-dialog var del { color: var(--pw-danger); }
+.uci-dialog div ins, .uci-dialog div del { display: block; }
+
+.uci-change-legend-label { display: flex; gap: 1rem; flex-wrap: wrap; font-size: 0.82rem; }
+.uci-change-legend-label var { padding: 0.1rem 0.4rem; }
+.uci-change-legend-label var ins { color: var(--pw-success); background: hsl(120 50% 92%); }
+.uci-change-legend-label var del { color: var(--pw-danger); background: hsl(0 65% 94%); }
+.uci-change-legend-label var ins, .uci-change-legend-label var del { text-decoration: none; }
+html[data-theme="dark"] .uci-change-legend-label var ins { background: hsl(120 25% 22%); }
+html[data-theme="dark"] .uci-change-legend-label var del { background: hsl(0 30% 22%); }
+
+/* ===== Tooltip: official offscreen contract =====
+ * Hidden via left:-10000px + opacity:0 so it can never render in the
+ * layout flow over card content; hover moves it to left:auto + opacity:1. */
+.cbi-tooltip {
+	position: absolute;
+	z-index: 110;
+	left: -10000px;
+	opacity: 0;
+	background: var(--pw-surface);
+	border: 1px solid var(--pw-border-strong);
+	border-radius: var(--pw-radius-sm);
+	box-shadow: var(--pw-shadow-lg);
+	padding: 0.55rem 0.75rem;
+	max-width: 22rem;
+	font-size: 0.85rem;
+	white-space: pre-wrap;
+	pointer-events: none;
+	transition: opacity 0.25s ease-in;
+}
+
+.cbi-tooltip-container:hover .cbi-tooltip:not(:empty) {
+	left: auto;
+	opacity: 1;
+}
+
+/* ===== Spinning / loading ===== */
+.spinning {
+	background: var(--pw-surface);
+	padding: 1.2rem;
+	text-align: center;
+	color: var(--pw-text-muted);
+}
+
+#view > div.spinning:first-child { margin-top: 1rem; }
+
+/* ===== Filebrowser ===== */
+.cbi-filebrowser {
+	min-width: 24rem;
+	border: 1px solid var(--pw-border-strong);
+	border-radius: var(--pw-radius-sm);
+	background: var(--pw-surface);
+	padding: 0.5rem;
+}
+
+.cbi-filebrowser > ul { list-style: none; margin: 0; padding: 0; }
+
+.cbi-filebrowser > ul > li {
+	display: flex;
+	justify-content: space-between;
+	gap: 0.5rem;
+	padding: 0.4rem 0.35rem;
+	border-bottom: 1px solid var(--pw-border);
+	border-radius: 4px;
+}
+
+.cbi-filebrowser > ul > li:hover { background: var(--pw-primary-soft); }
+
+
+/* ===== Ifacebox / badges (status page cards) ===== */
+.ifacebox {
+	background: var(--pw-surface);
+	border: 1px solid var(--pw-border);
+	border-radius: var(--pw-radius);
+	box-shadow: var(--pw-shadow);
+	min-width: 9rem;
+	display: inline-block;
+	overflow: hidden;
+	vertical-align: top;
+	margin: 0.25rem 0.35rem 0.6rem;
+}
+
+.ifacebox-head {
+	padding: 0.45rem 0.7rem;
+	background: var(--pw-surface-2);
+	border-bottom: 1px solid var(--pw-border);
+}
+
+.ifacebox-head.active {
+	background: var(--pw-primary);
+	color: #fff;
+}
+
+.ifacebox-head.active strong { color: #fff; }
+
+.ifacebox-body { padding: 0.6rem 0.75rem; font-size: 0.86rem; }
+.ifacebox-body .ifacebadge { margin: 0.15rem 0.2rem 0.15rem 0; }
+
+.ifacebadge, .zonebadge {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.3rem;
+	background: var(--pw-surface-2);
+	border: 1px solid var(--pw-border);
+	border-radius: var(--pw-radius-sm);
+	padding: 0.28rem 0.5rem;
+	font-size: 0.84rem;
+	vertical-align: middle;
+}
+
+.ifacebadge img { width: 1.15rem; height: 1.15rem; }
+
+.zonebadge { display: inline-flex; flex-wrap: wrap; padding: 0.35rem 0.6rem; }
+.zonebadge > strong { margin-right: 0.4rem; }
+.zonebadge-empty { opacity: 0.6; }
+
+.zone-forwards { display: flex; align-items: center; gap: 0.5rem; }
+.zone-forwards > span { flex: 1; text-align: center; }
+.zone-forwards .zone-src, .zone-forwards .zone-dest { display: inline-flex; }
+
+.assoclist .td:nth-of-type(5), .assoclist .td:nth-of-type(6) { white-space: nowrap; }
+
+/* ===== Breadcrumb ===== */
+.breadcrumb, #modemenu {
+	list-style: none;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.2rem;
+	margin: 0;
+	padding: 0;
+	font-size: 0.86rem;
+}
+
+.breadcrumb li:not(:last-child)::after {
+	content: "/";
+	color: var(--pw-text-muted);
+	margin: 0 0.35rem;
+}
+
+.breadcrumb .active a, .breadcrumb li.active { font-weight: 600; }
+
+/* ===== Footer ===== */
+.pw-footer {
+	padding: 0.8rem 1.4rem;
+	color: var(--pw-text-muted);
+	font-size: 0.82rem;
+	border-top: 1px solid var(--pw-border);
+	background: var(--pw-surface-2);
+}
+
+.pw-footer-links a { color: var(--pw-text-muted); }
+.pw-footer-links a:hover { color: var(--pw-accent); }
+.pw-sep { margin: 0 0.4rem; opacity: 0.6; }
+
+/* ===== Login page ===== */
+body.pw-login-page {
+	display: flex;
+	flex-direction: column;
+	background:
+		radial-gradient(1200px 600px at 85% -10%, hsl(212 100% 62% / 0.14), transparent 60%),
+		radial-gradient(900px 500px at 10% 110%, hsl(27 100% 62% / 0.10), transparent 55%),
+		linear-gradient(160deg, #f0f5fb, #e9f0f7);
+}
+
+html[data-theme="dark"] body.pw-login-page,
+html[data-theme="auto"] body.pw-login-page {
+	background:
+		radial-gradient(1200px 600px at 85% -10%, hsl(212 85% 40% / 0.30), transparent 60%),
+		radial-gradient(900px 500px at 10% 110%, hsl(27 100% 50% / 0.16), transparent 55%),
+		linear-gradient(160deg, #173155, #0b1524);
+}
+
+@media (prefers-color-scheme: light) {
+	html[data-theme="auto"] body.pw-login-page {
+		background:
+			radial-gradient(1200px 600px at 85% -10%, hsl(212 100% 62% / 0.14), transparent 60%),
+			radial-gradient(900px 500px at 10% 110%, hsl(27 100% 62% / 0.10), transparent 55%),
+			linear-gradient(160deg, #f0f5fb, #e9f0f7);
+	}
+}
+
+body.pw-login-page .pw-login-wrap {
+	flex: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 2rem 1rem;
+}
+
+.pw-login-card {
+	width: 22rem;
+	max-width: 92vw;
+	background: var(--pw-surface);
+	border: 1px solid var(--pw-border);
+	border-radius: var(--pw-radius);
+	box-shadow: var(--pw-shadow-lg);
+	padding: 1.6rem 1.5rem 1.35rem;
+	color: var(--pw-text);
+}
+
+.pw-login-brand {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 0.5rem;
+	margin-bottom: 1.25rem;
+}
+
+.pw-login-logo { width: 3rem; height: 3rem; }
+
+.pw-login-title {
+	font-weight: 700;
+	font-size: 1.1rem;
+	letter-spacing: 0.03em;
+	color: var(--pw-text);
+}
+
+.pw-login-alert {
+	margin: 0 0 0.8rem;
+	background: color-mix(in srgb, var(--pw-danger) 10%, var(--pw-surface));
+	border-color: color-mix(in srgb, var(--pw-danger) 45%, var(--pw-border));
+	color: var(--pw-text);
+}
+
+.pw-login-alert.pw-login-alert.warning {
+	background: color-mix(in srgb, var(--pw-warning) 12%, var(--pw-surface));
+	border-color: color-mix(in srgb, var(--pw-warning) 45%, var(--pw-border));
+	color: var(--pw-text);
+}
+
+.pw-login-form { display: flex; flex-direction: column; gap: 0.8rem; }
+
+.pw-login-field { position: relative; }
+
+input.pw-input {
+	width: 100%;
+	background: var(--pw-surface-2);
+	color: var(--pw-text);
+	border: 1px solid var(--pw-border-strong);
+	border-radius: var(--pw-radius-sm);
+	padding: 0.65rem 0.85rem;
+	font-size: 0.95rem;
+	transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.pw-input::placeholder { color: var(--pw-text-muted); }
+
+.pw-input:focus {
+	border-color: var(--pw-primary);
+	box-shadow: 0 0 0 3px hsl(212 100% 50% / 0.18);
+	outline: none;
+}
+
+.pw-login-submit .btn, .pw-login-submit .cbi-button {
+	width: 100%;
+	justify-content: center;
+	padding: 0.72rem;
+	font-size: 0.98rem;
+	background: var(--pw-primary);
+	border-color: var(--pw-primary);
+	color: #fff;
+	font-weight: 600;
+}
+
+.pw-login-submit .btn:hover { background: hsl(212 85% 40%); }
+
+.pw-login-plugin { font-size: 0.88rem; }
+
+.pw-login-footer {
+	background: transparent;
+	border-top: 0;
+	text-align: center;
+	color: var(--pw-text-muted);
+}
+
+.pw-login-footer .pw-footer-links a { color: var(--pw-text-muted); }
+
+/* ===== Responsive ===== */
+@media (max-width: 991px) {
+	.pw-sidebar {
+		transform: translateX(-100%);
+		transition: transform 0.25s ease;
+		box-shadow: var(--pw-shadow-lg);
+	}
+
+	.pw-sidebar.pw-open { transform: translateX(0); }
+
+	.pw-main { margin-left: 0; }
+
+	.showSide { display: inline-flex; }
+
+	#maincontent { padding: 0.9rem 0.9rem 1.6rem; }
+
+	.pw-header-inner { padding: 0.45rem 0.9rem; }
+
+	.cbi-value { flex-direction: column; align-items: stretch; }
+	.cbi-value-title { min-width: 0; }
+}
+
+@media (max-width: 640px) {
+	body { font-size: 13px; }
+
+	.pw-header-inner { gap: 0.5rem; }
+
+	#indicators span[data-indicator] { font-size: 0.78rem; }
+
+	.ifacebox { width: 100%; display: block; }
+
+	.pw-footer { padding: 0.6rem 0.9rem; }
+
+	.modal { top: 2vh; margin: 0 0.75rem; padding: 1rem 1.1rem; }
+}
+
+/* mobile chrome helpers used by LuCI core */
+.mobile-hide { }
+@media (max-width: 991px) { .mobile-hide { display: none !important; } }
+
+/* bottom / top / right helpers used by views */
+.right { text-align: right; }
+.bottom { margin-top: auto; }
+.nowrap { white-space: nowrap; }
+.center { text-align: center; }
+.left { text-align: left; }
+.valign-middle { vertical-align: middle; }
+
+/* ===== CBI tab bar (official geometry + ui.tabs.init contract) ===== */
+.cbi-tabmenu {
+	list-style: none;
+	display: flex;
+	flex-wrap: wrap;
+	background: linear-gradient(var(--pw-surface) 28px, var(--pw-border) 28px);
+	background-size: 1px 29px;
+	background-position: left bottom;
+	margin: 0 -5px 12px;
+	padding: 0 2px;
+}
+
+.cbi-tabmenu > li {
+	flex: 0 1 auto;
+	display: flex;
+	align-items: center;
+	height: 25px;
+	max-width: 48%;
+	margin: 4px 2px 0;
+	background: var(--pw-surface-2);
+	border: 1px solid var(--pw-border);
+	border-bottom: none;
+	border-radius: 4px 4px 0 0;
+	color: var(--pw-text-muted);
+	font-size: 0.88rem;
+}
+
+.cbi-tabmenu > li > a {
+	white-space: nowrap;
+	max-width: 24rem;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	line-height: 25px;
+	padding: 4px 6px;
+	color: inherit;
+	text-decoration: none;
+}
+
+.cbi-tabmenu > li.cbi-tab {
+	background: var(--pw-primary);
+	border-color: var(--pw-primary);
+	color: #fff;
+	font-weight: 600;
+}
+
+.cbi-tabmenu > li.cbi-tab > a { color: #fff; }
+
+.cbi-tabmenu > .cbi-tab-disabled:hover {
+	background: var(--pw-surface);
+	color: var(--pw-text);
+}
+
+/* ===== ui.tabs pane visibility contract (form.js/ui.js toggles data-tab-active) ===== */
+[data-tab-title] {
+	height: 0;
+	opacity: 0;
+	overflow: hidden;
+}
+
+[data-tab-active="true"] {
+	height: auto;
+	opacity: 1;
+	overflow: visible;
+	transition: opacity 0.25s ease-in;
+}
+
+/* ===== System log contract ===== */
+#syslog {
+	width: 100%;
+	margin: 0 0 18px;
+	font-family: var(--pw-mono);
+	font-size: 12px;
+	line-height: 1.5;
+	background: var(--pw-surface);
+	color: var(--pw-text);
+	border: 1px solid var(--pw-border-strong);
+	border-radius: var(--pw-radius-sm);
+	padding: 0.5rem 0.7rem;
+}
+
+/* validation error badge on disabled tabs */
+.cbi-tab-disabled[data-errors]::after {
+	content: attr(data-errors);
+	background: var(--pw-danger);
+	color: #fff;
+	min-width: 1.15rem;
+	height: 1.15rem;
+	border-radius: 999px;
+	margin: 0 0.45rem 0 0.15rem;
+	padding: 0.15rem 0.3rem;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 0.75rem;
+}
+
+.cbi-tabmenu.map > li { font-weight: 600; font-size: 0.95rem; }
+.cbi-tab-descr { color: var(--pw-text-muted); margin: 0 0 0.8rem; }
+
+/* tab dropdown (nested tabs in #tabmenu) */
+.tabs .menu-dropdown, .tabs .dropdown-menu {
+	position: absolute;
+	top: 100%;
+	min-width: 10rem;
+	background: var(--pw-surface);
+	border: 1px solid var(--pw-border-strong);
+	border-radius: 0 0 var(--pw-radius-sm) var(--pw-radius-sm);
+	box-shadow: var(--pw-shadow-lg);
+	list-style: none;
+	margin: 0;
+	padding: 0.2rem 0;
+	z-index: 70;
+}
+
+.tabs .menu-dropdown > li, .tabs .dropdown-menu > li {
+	display: block;
+	background: transparent;
+	border: 0;
+	padding: 0;
+}
+
+.tabs .menu-dropdown > li > a, .tabs .dropdown-menu > li > a {
+	display: block;
+	padding: 0.4rem 0.8rem;
+	color: var(--pw-text);
+}
+
+.tabs .menu-dropdown > li > a:hover, .tabs .dropdown-menu > li > a:hover {
+	background: var(--pw-primary-soft);
+}
+
+/* ===== ifacebox: official geometry =====
+ * Official contract: .network-status-table{display:flex;flex-wrap:wrap}
+ * + .ifacebox{flex-grow:1;margin:.5em} => one card fills the row, N cards
+ * split the row evenly. */
+.network-status-table {
+	display: flex;
+	flex-wrap: wrap;
+}
+
+/* Table-cell card containers fill the cell row: one card fills, N split evenly */
+.td.cbi-value-field:has(> .ifacebox) {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: stretch;
+}
+
+.ifacebox {
+	display: inline-flex;
+	flex-direction: column;
+	flex-grow: 1;
+	min-width: 100px;
+	white-space: nowrap;
+	text-align: center;
+	line-height: 1.2em;
+	margin: 0.5em;
+	box-sizing: border-box;
+}
+
+.ifacebox-head {
+	display: block !important;
+	min-height: 27px;
+	line-height: 27px;
+	font-weight: 700;
+	font-size: 0.95rem;
+	border-radius: 4px 4px 0 0;
+	padding: 0 7px;
+}
+
+.ifacebox-body {
+	padding: 6px 8px;
+	font-size: 0.88rem;
+	line-height: 1.4;
+	display: flex;
+	flex-direction: column;
+	text-align: left;
+	white-space: normal;
+}
+
+.ifacebox-body > * { margin: 0.25em 0; }
+.ifacebox-body > span { flex: 10 10 auto; }
+.ifacebox-body > div { display: flex; flex-wrap: wrap; }
+.ifacebox-body span > strong { display: inline-block; min-width: 35%; }
+.ifacebox-body .ifacebadge { display: flex; flex: 1; margin: 0.125em; padding: 0.25em; }
+
+.ifacebox-face {
+	display: inline-block;
+}
+
+/* iface cells in tables */
+.iface-cell {
+	font-size: 0.86rem;
+}
+
+.ifacebadge {
+	display: inline-flex;
+	flex-direction: row;
+	line-height: 1.2em;
+}
+
+#cbi-network-interface .ifacebox img {
+	width: 24px;
+	height: 24px;
+}
+
+.ifacebadge img { width: 24px; height: 24px; }
+
+.td.cbi-dropdown {
+	min-width: 0;
+	max-width: 200px;
+	font-size: 0.82rem;
+}
+
+.td.cbi-dropdown > ul > li[display] {
+	display: flex;
+	max-width: 190px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.ifacebox .ifacebox-head[style] {
+	text-shadow: 0 1px 1px rgba(255, 255, 255, 0.7);
+}
+
+html[data-theme="dark"] .ifacebox .ifacebox-head[style],
+html[data-theme="auto"] .ifacebox .ifacebox-head[style] {
+	text-shadow: 0 1px 1px rgba(0, 0, 0, 0.6);
+}
+
+#cbi-network-interface .ifacebox-body { white-space: normal; }
+#cbi-network-interface .ifacebox { white-space: normal; }
+
+.zonebadge[style] { text-shadow: 0 1px 1px rgba(255, 255, 255, 0.6); }
+
+/* ===== tables: section title/desc rows + mobile row titles ===== */
+.cbi-section-table-titles { font-weight: 600; }
+
+.cbi-section-table-descr {
+	font-size: 0.82rem;
+	color: var(--pw-text-muted);
+}
+
+.cbi-section-table-row[data-title]::before {
+	content: attr(data-title);
+	display: block;
+	font-weight: 600;
+}
+
+@media (max-width: 991px) {
+	.cbi-section-table-row[data-title]::before { content: attr(data-title); }
+	.cbi-section-table .cbi-section-table-descr { display: none; }
+}
+
+@media (min-width: 992px) {
+	.cbi-section-table-row[data-title]::before { content: none; }
+}
+
+/* actions column forms */
+.td.cbi-section-actions { text-align: center; white-space: nowrap; }
+.td.cbi-section-actions > * { display: inline-flex; }
+.td.cbi-section-actions > * > form { display: contents; }
+
+.cbi-page-actions > form { display: inline; margin: 0; }
+
+.cbi-page-actions > :not([method="post"]):not(.cbi-button-apply):not(.cbi-button-negative):not(.cbi-button-save):not(.cbi-button-reset) {
+	display: none;
+}
+
+.cbi-page-actions .secondary-action { float: right; }
+.cbi-page-actions .secondary-action a { line-height: 2rem; }
+
+.table.valign-middle .td { vertical-align: middle; }
+.table[width="100%"] { width: 100%; }
+.table[width="33%"] { width: 33%; }
+
+/* section error / create */
+.cbi-section-error {
+	border: 1px solid var(--pw-danger);
+	border-radius: var(--pw-radius-sm);
+	background: hsl(0 70% 96%);
+	padding: 0.6rem 0.9rem;
+	margin: 0.5rem 0;
+	color: var(--pw-danger);
+}
+
+html[data-theme="dark"] .cbi-section-error { background: hsl(0 35% 20%); }
+
+.cbi-section-error ul { margin: 0.3rem 0 0; padding-left: 1.2rem; }
+
+.cbi-section-create > * { display: inline-flex; gap: 0.3rem; }
+
+/* radio group */
+.cbi-radio { display: inline-flex; flex-wrap: wrap; gap: 0.3rem 1rem; }
+
+/* select widget arrow */
+.cbi-select::before {
+	content: "▾";
+	position: absolute;
+	right: 0.55rem;
+	pointer-events: none;
+	color: var(--pw-text-muted);
+}
+
+/* dynlist drag & drop states */
+.cbi-dynlist > .item.dragging { opacity: 0.6; }
+.cbi-dynlist > .item.drag-over { border: 1px dashed var(--pw-accent); }
+.cbi-dynlist > .add-item > .cbi-button-add.drag-over,
+.cbi-dynlist > .add-item > .cbi-input-text.drag-over {
+	border-color: var(--pw-accent);
+	box-shadow: 0 0 0 3px hsl(27 100% 50% / 0.25);
+}
+
+/* filebrowser upload panel */
+.cbi-filebrowser .upload { display: flex; gap: 0.4rem; align-items: center; padding: 0.4rem 0.2rem; }
+.cbi-filebrowser .upload > div { flex: 1; }
+
+/* reboot modal section */
+#applyreboot-section { display: flex; flex-direction: column; gap: 0.4rem; }
+
+/* uci change list in apply modal */
+.uci-change-list > var > * { display: inline-block; }
+.uci-change-list var ins { color: var(--pw-success); text-decoration: none; background: hsl(120 50% 92%); display: inline-block; }
+.uci-change-list var del { color: var(--pw-danger); background: hsl(0 65% 94%); display: inline-block; }
+html[data-theme="dark"] .uci-change-list var ins { background: hsl(120 25% 22%); }
+html[data-theme="dark"] .uci-change-list var del { background: hsl(0 30% 22%); }
+
+/* tooltip container in value fields */
+.td.cbi-value-field var.cbi-tooltip-container .cbi-tooltip { display: none; }
+
+/* wireless assoc list compact columns */
+.assoclist .td:nth-of-type(5), .assoclist .td:nth-of-type(6) { min-width: 5.5rem; }
+
+/* graph SVGs (load charts) */
+#view div[style] > svg { max-width: 100%; }
+#view div[style] > svg line[style] { stroke: var(--pw-border-strong); }
+
+/* mobile: ifaceboxes fill row width */
+@media (max-width: 767px) {
+	.ifacebox { flex: none; width: 100%; }
+}
+
+
+/* ===== Beautification pass (user-marked raw areas) =====
+ * 1. .ifacebox cards (interfaces + overview port grid): rounded card, taller
+ *    centered header, padded body, icon badges as chips, port grid cards fill
+ *    the grid cell.
+ * 2. .cbi-value-field: side-by-side buttons need visible spacing.
+ * 3. .cbi-page-actions primary dropdown: selected item text must be white on
+ *    the primary button and the ▾ control readable.
+ */
+.ifacebox {
+	border-radius: var(--pw-radius-sm);
+	box-shadow: var(--pw-shadow);
+	overflow: hidden;
+}
+
+.ifacebox-head {
+	padding: 0.45rem 0.6rem;
+	font-size: 1rem;
+	text-align: center;
+}
+
+.ifacebox-head strong { color: #fff; }
+
+.ifacebox-body {
+	padding: 0.6rem 0.7rem 0.75rem;
+	gap: 0.35rem;
+	font-size: 0.86rem;
+	color: var(--pw-text);
+}
+
+.ifacebox-body br { display: none; }
+
+.ifacebox-body img { width: 1.6rem; height: 1.6rem; }
+
+.ifacebox-body .ifacebadge,
+.ifacebox-body .zonebadge {
+	background: var(--pw-surface-2);
+	border: 1px solid var(--pw-border);
+	border-radius: var(--pw-radius-sm);
+	gap: 0.4rem;
+	padding: 0.4rem 0.5rem;
+}
+
+/* overview port cards (inline width:100px style attr) */
+.ifacebox[style] {
+	width: auto !important;
+	max-width: 120px;
+}
+
+.ifacebox[style] > .ifacebox-head:first-child {
+	background: var(--pw-surface-2);
+	border-bottom: 1px solid var(--pw-border);
+	color: var(--pw-text);
+}
+
+/* buttons side by side in a value field need a gap (they may be wrapped in
+ * a div, so match at any depth) */
+.cbi-value-field .cbi-button + .cbi-button,
+.cbi-value-field .btn + .btn,
+.cbi-value-field .cbi-dropdown + .cbi-button,
+.cbi-value-field .cbi-button + .cbi-dropdown { margin-left: 0.6rem; }
+
+/* primary dropdown: white readable text on the colored button */
+.cbi-dropdown.cbi-button > ul > li[display] {
+	color: #fff;
+	background: transparent;
+	border-radius: 0;
+	padding: 0.1rem 0.5rem;
+	font-size: 0.9rem;
+}
+
+.cbi-dropdown.cbi-button > .open,
+.cbi-dropdown.btn > .open {
+	color: #fff;
+	border-left-color: rgba(255, 255, 255, 0.45);
+}
+
+.cbi-dropdown.cbi-button > .more { color: #fff; }
+
+html[data-theme="dark"] .cbi-dropdown.cbi-button > ul > li[display] { color: #fff; }
+
+/* dropdown-as-button must keep its button color (root cause of the
+ * invisible Save & Apply: .cbi-dropdown background:var(--pw-surface) made
+ * the primary button white and the white selected li unreadable) */
+.cbi-dropdown.cbi-button-apply.important,
+.cbi-dropdown.btn.important {
+	background: var(--pw-accent);
+	border-color: var(--pw-accent);
+	color: #fff;
+}
+
+.cbi-dropdown.cbi-button-apply,
+.cbi-dropdown.cbi-button-save,
+.cbi-dropdown.cbi-button-add,
+.cbi-dropdown.cbi-button-positive {
+	background: var(--pw-primary);
+	border-color: var(--pw-primary);
+	color: #fff;
+}
+
+.cbi-dropdown.cbi-button-remove,
+.cbi-dropdown.cbi-button-negative {
+	background: var(--pw-danger);
+	border-color: var(--pw-danger);
+	color: #fff;
+}
+
+.cbi-dropdown.cbi-button-apply:hover { background: hsl(212 85% 40%); }
+
+.cbi-dropdown.cbi-button-apply.important:hover { background: hsl(27 100% 45%); }
+
+/* ===== Pass 3: port cards & device badges (user reference style) =====
+ * Reference: rounded card, pill header, green rounded icon tile with white
+ * glyph, thick full-width zone strip as divider, centered stacked RX/TX,
+ * device badges as green outline icons with a blue check. filter on img
+ * paints over its own background, so the tile lives in body::before behind
+ * the filtered img.
+ */
+.ifacebox-body br { display: inline; }
+
+.ifacebox[style] {
+	width: auto !important;
+	max-width: 124px;
+	border-radius: 9px;
+	border: 1px solid var(--pw-border);
+	box-shadow: var(--pw-shadow);
+	overflow: hidden;
+	background: var(--pw-surface);
+}
+
+.ifacebox[style] > .ifacebox-head:first-child {
+	background: var(--pw-surface-2);
+	color: var(--pw-text);
+	min-height: 32px;
+	line-height: 32px;
+	font-size: 0.9rem;
+	padding: 0 0.5rem;
+	border-bottom: 1px solid var(--pw-border);
+}
+
+/* children order: head(1) body(2) head(3,zone) body(4,rx/tx);
+ * first-of-type fails because the heads are divs too, so use nth-child */
+.ifacebox[style] > .ifacebox-body:nth-child(2) {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 0.4rem;
+	padding: 0.85rem 0.5rem 0.5rem;
+	color: var(--pw-text-muted);
+}
+
+/* icon tile: white card with a green outline + green line icon inside
+ * (OpenWrt-wiki reference style; icons in ponwrt/icons/ + resources/icons
+ * overrides are natively Lucide-style green strokes, no filter hacks) */
+.ifacebox[style] > .ifacebox-body:nth-child(2)::before {
+	content: "";
+	position: absolute;
+	top: 10px;
+	left: 50%;
+	transform: translateX(-50%);
+	width: 46px;
+	height: 46px;
+	background: #fff;
+	border: 2px solid var(--pw-success);
+	box-sizing: border-box;
+	border-radius: 12px;
+	z-index: 0;
+}
+
+html[data-theme="dark"] .ifacebox[style] > .ifacebox-body:nth-child(2)::before {
+	background: var(--pw-surface-2);
+	border-color: hsl(145 60% 38%);
+}
+
+.ifacebox[style] .ifacebox-body img {
+	position: relative;
+	z-index: 1;
+	width: 27px;
+	height: 27px;
+	margin: 9px 0 0;
+	filter: none;
+}
+
+/* zone strip head: inline display:flex, children stretch by default; align
+ * center so the 4px strip keeps its height */
+/* zone strip head: zero horizontal padding so the strip runs edge-to-edge
+ * like the reference divider */
+.ifacebox[style] > .ifacebox-head:nth-child(3) {
+	min-height: 12px;
+	line-height: 1;
+	padding: 4px 0;
+	align-items: center;
+}
+
+.ifacebox[style] > .ifacebox-head:nth-child(3) span.cbi-tooltip {
+	line-height: normal;
+}
+
+/* zone strip: base .zonebadge padding (0.35rem) was inflating the strip to
+ * 13px; kill padding + strut so height 4px applies, and hide the tooltip
+ * span from the block flow (it shows on hover via cbi-tooltip JS) */
+.ifacebox[style] .zonebadge[style] {
+	display: flex !important;
+	height: 4px !important;
+	min-height: 0;
+	align-self: center;
+	opacity: 1 !important;
+	border-radius: 2px;
+	padding: 0 !important;
+	font-size: 0;
+	line-height: 0;
+}
+
+.ifacebox[style] > .ifacebox-head:nth-child(3) .cbi-tooltip {
+	display: none;
+}
+
+.ifacebox[style] > .ifacebox-head:nth-child(3).active .cbi-tooltip {
+	display: block;
+}
+
+.ifacebox[style] > .ifacebox-body:last-of-type {
+	display: block;
+	text-align: center;
+	font-size: 0.82rem;
+	line-height: 1.5;
+	color: var(--pw-text);
+	padding: 0.35rem 0.5rem 0.6rem;
+}
+
+/* device badges inside interface cards */
+#cbi-network-interface .ifacebox-body {
+	color: transparent;
+	gap: 0.55rem;
+	padding-bottom: 0.7rem;
+}
+
+#cbi-network-interface .ifacebox-body .cbi-tooltip-container {
+	position: relative;
+	display: inline-flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 2px;
+	padding: 2px 3px 4px;
+}
+
+.pw-icname {
+	color: var(--pw-text);
+	font-size: 0.74rem;
+	line-height: 1.2;
+	white-space: nowrap;
+}
+
+/* device icons: native green Lucide-style stroke SVGs shipped via
+ * resources/icons overrides; no filter needed */
+#cbi-network-interface .ifacebox-body img {
+	width: 32px;
+	height: 32px;
+	filter: none;
+}
+
+/* badge sits inside the container corner: outer overflow (-6/-9) gets
+ * clipped by the card's overflow:hidden for edge badges like br-lan */
+#cbi-network-interface .ifacebox-body .cbi-tooltip-container::after {
+	content: "✓";
+	position: absolute;
+	top: 1px;
+	right: 1px;
+	width: 15px;
+	height: 15px;
+	border-radius: 50%;
+	background: var(--pw-primary);
+	color: #fff;
+	font-size: 10px;
+	font-weight: 700;
+	line-height: 15px;
+	text-align: center;
+	z-index: 2;
+}
+
+/* ===== Pass 4: refinement — tame the heavy bars & neon zone heads =====
+ * Root cause of "oppressive": .ifacebox-head.active section bars render as
+ * full-width solid primary blue (42px), and interface zone heads keep
+ * LuCI's saturated pastel inline colors (neon green / salmon).
+ * Ant-Design route: section bars become light tints with colored bold text;
+ * zone heads desaturate to gentle tints.
+ */
+.ifacebox-head.active,
+.ifacebox-head.active strong {
+	background: var(--pw-primary-soft);
+	color: var(--pw-primary);
+	text-shadow: none;
+	min-height: 31px;
+	line-height: 31px;
+	letter-spacing: 0.01em;
+}
+
+html[data-theme="dark"] .ifacebox-head.active,
+html[data-theme="dark"] .ifacebox-head.active strong {
+	background: hsl(212 26% 18%);
+	color: hsl(212 88% 72%);
+}
+
+/* zone pastel heads on interface/zone cards: gentle tints, not neon */
+.ifacebox .ifacebox-head[style] {
+	filter: saturate(0.32) brightness(1.06);
+}
+
+html[data-theme="dark"] .ifacebox .ifacebox-head[style] {
+	filter: saturate(0.28) brightness(0.45);
+}
+
+/* ===== Pass 5: progress bars & micro polish =====
+ * Solid saturated blue meters (Memory/Storage) were the second-heaviest
+ * element. Ant-Design route: thinner track, soft rounded fill with
+ * gradient, no hard border; % label moves inside the bar row.
+ */
+/* progress bars: reference style — thick 18px bar with the full title
+ * label ("X / Y (Z%)") centered on the bar. The slim 5px line version was
+ * rejected by the user: it drops all detail. Bar stays display:block +
+ * width:100% so percentage fill children resolve (inline-block
+ * shrink-to-fit collapses to zero width). */
+.cbi-progressbar {
+	position: relative;
+	height: 14px;
+	background: #e9edf3;
+	border: 0;
+	display: block;
+	width: 100%;
+	border-radius: 999px;
+	overflow: hidden;
+	margin: 0.12rem 0;
+}
+
+/* fill: pill-shaped gradient with a soft glow and width easing, so the
+ * bar grows smoothly on refresh cycles instead of snapping flat blocks */
+.cbi-progressbar > div {
+	background: linear-gradient(90deg, hsl(212 88% 62%), hsl(160 55% 45%));
+	box-shadow: 0 1px 5px hsl(212 88% 55% / 0.35);
+	border-radius: inherit;
+	transition: width 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* label: thin & calm — reference bars read as one soft object, not bold
+ * black text stamped over a flat block */
+.cbi-progressbar::before {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	content: attr(title);
+	font-size: 0.72rem;
+	font-weight: 400;
+	letter-spacing: 0.02em;
+	color: hsl(215 22% 38%);
+	text-shadow: 0 0 4px rgba(255, 255, 255, 0.7);
+	white-space: nowrap;
+	z-index: 2;
+}
+
+html[data-theme="dark"] .cbi-progressbar {
+	background: hsl(215 16% 22%);
+}
+
+html[data-theme="dark"] .cbi-progressbar::before {
+	color: hsl(215 25% 72%);
+	text-shadow: 0 0 4px rgba(0, 0, 0, 0.55);
+}
+
+html[data-theme="dark"] .cbi-progressbar::before {
+	color: #fff;
+	text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+html[data-theme="dark"] .cbi-progressbar {
+	background: hsl(215 18% 22%);
+}
+
+/* value rows hosting a progressbar: bar left, text right, one line */
+.cbi-section-table-row > .td.cbi-value-field:has(> .cbi-progressbar) {
+	display: flex;
+	align-items: center;
+	gap: 0.8rem;
+}
+
+.cbi-section-table-row > .td.cbi-value-field:has(> .cbi-progressbar) > .cbi-progressbar {
+	flex: 2;
+}
+
+.cbi-section-table-row > .td.cbi-value-field:has(> .cbi-progressbar) > span {
+	order: 1;
+	flex: 1;
+	text-align: right;
+	font-size: 0.82rem;
+	color: var(--pw-text-muted);
+}
+
+/* inputs: softer border, subtle focus ring */
+input[type="text"], input[type="password"], input[type="number"], textarea, select {
+	border: 1px solid var(--pw-border-strong);
+	border-radius: var(--pw-radius-sm);
+	background: var(--pw-surface);
+	padding: 0.45rem 0.6rem;
+	transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+input[type="text"]:focus, input[type="password"]:focus, textarea:focus, select:focus {
+	border-color: var(--pw-primary);
+	box-shadow: 0 0 0 2px var(--pw-primary-soft);
+	outline: none;
+}
+
+/* section header title: lighter, not shouty */
+.cbi-section > h3, .cbi-section-node > h3 {
+	font-size: 1rem;
+	font-weight: 650;
+	color: var(--pw-text);
+	letter-spacing: 0.005em;
+}
+
+/* tab pills: rounded, softer */
+#tabmenu .tabs { gap: 0.35rem; }
+#tabmenu .tabs li { border-radius: 999px; }
+#tabmenu .tabs li a { padding: 0.35rem 0.85rem; }
+
+/* footer & header hairline consistency */
+.pw-header { border-bottom: 1px solid var(--pw-border); }
+
+/* ===== Pass 6: zone-aware port tiles =====
+ * decorated by menu-ponwrt.js decoratePortCards (pw-port-lan/wan/pon +
+ * pw-port-up/down from link state): WAN tiles get the orange outline,
+ * disconnected ports go grey; LAN keeps the default green.
+ */
+.ifacebox.pw-port-wan.pw-port-up > .ifacebox-body:nth-child(2)::before,
+.ifacebox.pw-port-pon.pw-port-up > .ifacebox-body:nth-child(2)::before {
+	border-color: var(--pw-accent);
+}
+
+.ifacebox.pw-port-down > .ifacebox-body:nth-child(2)::before {
+	border-color: #cbd5e1;
+}
+
+html[data-theme="dark"] .ifacebox.pw-port-down > .ifacebox-body:nth-child(2)::before {
+	border-color: hsl(215 12% 38%);
+}
+
+/* interface page device tiles follow the same zone coloring */
+#cbi-network-interface .ifacebox-body {
+	position: relative;
+}
+
+/* ===== Pass 7: interface row density — reference rows are ~110px, measured
+ * ours are 289/219 (zone head 42, icon 32, info 14px/lh 21.7, td padding
+ * 9.6/11.2). Compress every contributor.
+ */
+#cbi-network-interface .cbi-section-table-row > .td {
+	padding: 0.5rem 0.7rem;
+}
+
+#cbi-network-interface .cbi-section-table-row > .td:nth-child(2) {
+	font-size: 0.82rem;
+	line-height: 1.45;
+}
+
+.ifacebox[style] > .ifacebox-head:nth-child(2) {
+	min-height: 24px;
+	line-height: 24px;
+	padding: 3px 0;
+	font-size: 0.88rem;
+}
+
+#cbi-network-interface .ifacebox-body {
+	padding: 0.5rem 0.6rem 0.6rem;
+}
+
+#cbi-network-interface .ifacebox-body img {
+	width: 24px;
+	height: 24px;
+}
+
+#cbi-network-interface .pw-icname {
+	font-size: 0.66rem;
+	margin-top: 2px;
+}
+
+#cbi-network-interface .ifacebox-body .cbi-tooltip-container::after {
+	top: -2px;
+	right: -4px;
+	width: 13px;
+	height: 13px;
+	line-height: 13px;
+	font-size: 8px;
+}
+
+/* ===== Pass 8: interface row compaction =====
+ * Measured: zone head 42px, device icon rows are 47px flex items that wrap
+ * (each tooltip container spans full width), BR + SMALL add 32px, row
+ * 205-267 vs reference ~110. Fix: head 24, per-icon tiles (border lives on
+ * the container itself, inline-flex, name label floats below), BR hidden,
+ * SMALL one compact line, info column 0.8rem/1.4.
+ */
+#cbi-network-interface .ifacebox[style] > .ifacebox-head:nth-child(1) {
+	min-height: 24px;
+	line-height: 24px;
+	padding: 3px 0;
+	font-size: 0.86rem;
+}
+
+#cbi-network-interface .ifacebox[style] > .ifacebox-body:nth-child(2)::before {
+	content: none;
+}
+
+#cbi-network-interface .ifacebox-body .cbi-tooltip-container {
+	display: inline-flex;
+	flex-direction: column;
+	align-items: center;
+	background: #fff;
+	border: 2px solid var(--pw-success);
+	border-radius: 10px;
+	padding: 5px 7px 6px;
+	margin: 2px 4px 18px;
+	position: relative;
+	z-index: 1;
+}
+
+html[data-theme="dark"] #cbi-network-interface .ifacebox-body .cbi-tooltip-container {
+	background: var(--pw-surface-2);
+	border-color: hsl(145 60% 38%);
+}
+
+#cbi-network-interface .ifacebox-body img {
+	width: 22px;
+	height: 22px;
+	margin: 0;
+}
+
+#cbi-network-interface .pw-icname {
+	position: absolute;
+	top: 100%;
+	left: 50%;
+	transform: translateX(-50%);
+	font-size: 0.66rem;
+	white-space: nowrap;
+}
+
+#cbi-network-interface .ifacebox-body br {
+	display: none;
+}
+
+#cbi-network-interface .ifacebox-body > small {
+	display: block;
+	font-size: 0.72rem;
+	color: var(--pw-text-muted);
+	margin-top: 2px;
+}
+
+#cbi-network-interface .cbi-section-table-row > .td:nth-child(2) {
+	font-size: 0.8rem;
+	line-height: 1.4;
+}
+
+#cbi-network-interface .ifacebox-body .cbi-tooltip-container::after {
+	top: -6px;
+	right: -6px;
+}
+
+/* ===== Pass 9: interface cards render WITHOUT the [style] attribute =====
+ * (parentStyle: false probe) — pass 7/8 head rules gated on .ifacebox[style]
+ * never matched. Direct selectors for the interface page rows: head 24,
+ * body compact (tile 44 + small line), info 0.8rem.
+ */
+#cbi-network-interface .ifacebox > .ifacebox-head {
+	min-height: 24px;
+	line-height: 24px;
+	padding: 3px 0.5rem;
+	font-size: 0.86rem;
+}
+
+#cbi-network-interface .ifacebox-body {
+	padding: 0.55rem 0.6rem 0.5rem;
+}
+
+#cbi-network-interface .ifacebox-body > small {
+	margin-top: 1px;
+}
+
+#cbi-network-interface .cbi-section-table-row > .td {
+	padding: 0.45rem 0.65rem;
+}
+
+/* ===== Pass 10: interface body as a centered inline tile row =====
+ * Pass 8 made tiles inline-flex, but ifacebox-body stays flex-column, so
+ * the first tile (br-lan) stretches to full width and the name span
+ * duplicates the tile label. Fix: row/wrap body, tiles shrink-to-content,
+ * hide the plain name span, small line centered full-width.
+ */
+#cbi-network-interface .ifacebox-body {
+	display: flex;
+	flex-direction: row;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	justify-content: center;
+	row-gap: 2px;
+}
+
+#cbi-network-interface .ifacebox-body .cbi-tooltip-container {
+	flex: 0 0 auto;
+	display: inline-flex;
+	align-items: center;
+}
+
+#cbi-network-interface .ifacebox-body > span:not(.cbi-tooltip-container) {
+	display: none;
+}
+
+#cbi-network-interface .ifacebox-body > small {
+	flex: 0 0 100%;
+	display: block;
+	text-align: center;
+	margin-top: 3px;
+}
+
+/* ===== Pass 11: pass 10 hid wrapper spans that CONTAIN the tooltip
+ * containers (device tiles vanished, tileW 0 probe). Only hide text-only
+ * spans; tighten tile margins so 6 tiles fit one row.
+ */
+#cbi-network-interface .ifacebox-body > span:not(.cbi-tooltip-container) {
+	display: flex;
+}
+
+#cbi-network-interface .ifacebox-body > span:not(.cbi-tooltip-container):not(:has(*)) {
+	display: none;
+}
+
+#cbi-network-interface .ifacebox-body .cbi-tooltip-container {
+	margin: 2px 3px 16px;
+	padding: 4px 6px 5px;
+}
+
+#cbi-network-interface .ifacebox-body > span:not(.cbi-tooltip-container) {
+	display: contents;
+}
+
+/* ===== Pass 12: drop the duplicate small line =====
+ * The zone body renders a <small> with the device name list ("br-lan",
+ * "lan4") right under the tile row; tiles already show the names, so the
+ * line is pure duplication in the reference layout.
+ */
+#cbi-network-interface .ifacebox-body > small {
+	display: none;
+}
+
+/* ===== Pass 13: port tile = tooltip host =====
+ * footer JS moves the interface-detail tooltip from the ▲▼ traffic line
+ * (removed) onto the tile box itself; the tile becomes the hover host.
+ */
+.ifacebox.pw-port-tile {
+	position: relative;
+	cursor: help;
+	/* base .ifacebox clips children (overflow: hidden); the detail tooltip
+	 * hangs BELOW the tile bounds, so the tile must let it paint */
+	overflow: visible;
+}
+
+.ifacebox.pw-port-tile:hover .cbi-tooltip:not(:empty) {
+	left: 50%;
+	top: calc(100% + 6px);
+	transform: translateX(-50%);
+	opacity: 1;
+}
+
+/* Pass 14: restrict tile hover to the moved detail tooltip (direct child).
+ * The zone badge row (.ifacebox-head.cbi-tooltip-container, child 3) keeps
+ * its own hover behavior; descendant matching made tile hover show the
+ * zone tooltip ("Part of network: lan:"). */
+.ifacebox.pw-port-tile:hover > .cbi-tooltip:not(:empty) {
+	left: 50%;
+	top: calc(100% + 6px);
+	transform: translateX(-50%);
+	opacity: 1;
+}
+
+/* ===== Pass 15: tile icon-text separation + colon-aligned tooltip =====
+ * User audit: icon and speed text fused (probe: img bottom 1646, text line
+ * starts 1646 — br gives zero gap); tooltip lines centered with variable
+ * label widths so colons scatter. Labels become fixed-width right-aligned
+ * inline-blocks, so every colon lands on one vertical line.
+ */
+.ifacebox.pw-port-tile .ifacebox-body > img {
+	display: block;
+	margin: 2px auto 7px;
+}
+
+.ifacebox.pw-port-tile .cbi-tooltip {
+	text-align: left;
+}
+
+.ifacebox.pw-port-tile .cbi-tooltip strong {
+	display: inline-block;
+	/* must exceed the longest label (Transmitted packets: measured 162px
+	 * at 0.85rem); 7.2em (~98px) let long labels burst past the column and
+	 * colons scattered 1067-1112. 12.4em = 168px pins every colon on one
+	 * vertical line */
+	min-width: 12.4em;
+	text-align: right;
+}
+
+/* ===== Pass 16: zh locale tooltip — colon column fit, colon-value gap,
+ * clarity. User audit (zh UI): the 12.4em column tuned for English's
+ * longest label ("Transmitted packets: " = 162px) leaves a huge empty left
+ * area in zh (已接收字节数: ≈ 95px); inline-block strong collapses the
+ * trailing whitespace in the HTML so values glue to the colon
+ * (已接收字节数:535.23 MiB); 0.85rem reads thinner than the baseline.
+ * Body carries lang_<lang> from header.ut, so tune per locale.
+ */
+.ifacebox.pw-port-tile .cbi-tooltip strong {
+	margin-right: 0.35em;
+}
+
+body.lang_zh .ifacebox.pw-port-tile .cbi-tooltip {
+	font-size: 0.9rem;
+	line-height: 1.55;
+}
+
+body.lang_zh .ifacebox.pw-port-tile .cbi-tooltip strong {
+	min-width: 7.4em;
+}
+
+/* ===== Pass 17: compact flush-left tooltip (baseline parity) =====
+ * User audit of p61: the right-aligned colon column leaves ragged blank
+ * on the left of short zh labels (发现冲突: ≈63px inside a 117px column).
+ * Colon alignment and a flush left edge are typographically exclusive:
+ * colon position = longest label, so shorter labels always leave a gap.
+ * The reference baseline prioritizes compactness — labels shrink-to-fit
+ * from the left edge, colon + space, values follow. Revert to that.
+ */
+.ifacebox.pw-port-tile .cbi-tooltip strong,
+body.lang_zh .ifacebox.pw-port-tile .cbi-tooltip strong {
+	min-width: 0;
+	text-align: left;
+	margin-right: 0.35em;
+}
+
+/* ===== Pass 18: port tiles — plain RJ45 socket icon, ring frame removed =====
+ * User audit: the 46px framed ring is not a network-port look; icons
+ * shifted high inside it. Use the plain unframed style: real RJ45 socket
+ * icon (latch notch + contacts), grey when disconnected, green when
+ * connected, yellow for WAN. Single style dimension = icon color.
+ */
+.ifacebox.pw-port-lan > .ifacebox-body:nth-child(2)::before,
+.ifacebox.pw-port-wan > .ifacebox-body:nth-child(2)::before,
+.ifacebox.pw-port-pon > .ifacebox-body:nth-child(2)::before {
+	content: none;
+}
+
+.ifacebox.pw-port-tile .ifacebox-body > img {
+	margin: 6px auto 8px;
+	width: 30px;
+	height: 30px;
+}
+
+/* ===== Pass 19: header — logout removed, refresh takes its slot =====
+ * User audit: top-right logout button deleted (logout stays in the sidebar
+ * Exit entry); the refresh indicator moves to the far right slot it used
+ * to occupy. Indicators div keeps flex:1, content pinned right.
+ */
+#indicators {
+	justify-content: flex-end;
+}
+
+#indicators span[data-indicator] {
+	cursor: pointer;
+	font-size: 0.85rem;
+	color: var(--pw-text-muted);
+	padding: 0.25rem 0.6rem;
+	border-radius: var(--pw-radius-sm);
+	transition: background 0.2s ease, color 0.2s ease;
+}
+
+#indicators span[data-indicator]:hover {
+	background: var(--pw-surface-2);
+	color: var(--pw-primary);
+}
+
+/* Pass 19b: right-side header group — theme toggle + refresh flush right.
+ * Logout removed from header (sidebar Exit entry remains); the refresh
+ * indicator takes the logout slot at the far edge. */
+.header-right {
+	display: flex;
+	align-items: center;
+	gap: 0.6rem;
+	margin-left: auto;
+}
+
+.header-right #indicators {
+	flex: 0 0 auto;
+}
+
+/* ===== Pass 20: row action buttons — sibling spacing =====
+ * User audit: wireless rows (重启 扫描 添加 / 禁用 编辑 删除) and network
+ * rows (重启 停止 编辑 删除) all render with gapPrev = 0 (probe), buttons
+ * fused into a color band. Only .cbi-page-actions had margin; table cells
+ * never do. Give every adjacent button pair a visible gutter.
+ */
+.cbi-button + .cbi-button,
+.btn + .btn,
+.btn + .cbi-button,
+.cbi-button + .btn {
+	margin-left: 0.5rem;
+}
+
+/* ===== Pass 21: zone bar auto-width, no infinite stretch =====
+ * User audit (圈注 screenshot): the green lan zone bar fills the entire
+ * row (probe: boxW 676 ≈ td1W 711). Base rule .ifacebox{flex-grow:1} +
+ * td flex stretch forces it. User wants bar width = longest inner content
+ * line (the icon row), content-sized. Kill grow, width fit-content.
+ */
+#cbi-network-interface .td.cbi-value-field:has(> .ifacebox) {
+	align-items: flex-start;
+}
+
+#cbi-network-interface .ifacebox {
+	flex-grow: 0;
+	width: fit-content;
+}
+
+/* ===== Pass 22: zone bars — uniform width + column centering =====
+ * User refinement: fit-content per bar (pass 21) is not enough — all bars
+ * must share the width of the widest one (lan with 6 icons), and the whole
+ * group centers in the column instead of hugging the left edge. JS measures
+ * natural widths and publishes --pw-zone-w on the section; every bar takes
+ * it, td centers.
+ */
+#cbi-network-interface .td.cbi-value-field:has(> .ifacebox) {
+	justify-content: center;
+}
+
+#cbi-network-interface .ifacebox {
+	width: var(--pw-zone-w, fit-content);
+}
+
+/* ===== Pass 23: split-button dropdown panel — kill empty residual =====
+ * User audit (system page): an empty rounded panel hangs below the
+ * 保存并应用 split button. The ul.dropdown list node exists in the DOM
+ * without the [open] attribute (residual during open/close transitions;
+ * base > ul rule paints it as a flex strip with padding).
+ * Fix: never render ul.dropdown unless the dropdown is open; when open,
+ * paint the full panel (bg, border, radius, shadow) so the option list
+ * reads as a proper menu, not a floating strip.
+ */
+.cbi-dropdown:not([open]) > ul.dropdown {
+	display: none !important;
+}
+
+.cbi-dropdown[open] > ul.dropdown {
+	position: absolute;
+	top: 100%;
+	left: 0;
+	min-width: 100%;
+	z-index: 20;
+	background: var(--pw-surface);
+	border: 1px solid var(--pw-border-strong);
+	border-radius: var(--pw-radius-sm);
+	box-shadow: var(--pw-shadow-lg);
+	padding: 0.3rem 0.35rem;
+}
+
+.cbi-dropdown[open] > ul.dropdown > li {
+	padding: 0.3rem 0.5rem;
+	border-radius: 4px;
+}
+
+.cbi-dropdown[open] > ul.dropdown > li:hover {
+	background: var(--pw-primary-soft);
+}
+
+/* Pass 23b: panel option text color — the split button carries
+ * cbi-button-apply {color:#fff}; li inherits white on the white panel, so
+ * 强制应用 is invisible (probe items present, screenshot blank box). The
+ * base li color rule excludes .btn/.cbi-button dropdowns; restore readable
+ * text for panel options. */
+.cbi-dropdown[open] > ul.dropdown > li {
+	color: var(--pw-text);
+}
+
+.cbi-dropdown[open] > ul.dropdown > li[display] {
+	color: var(--pw-text);
+	background: var(--pw-primary-soft);
+}

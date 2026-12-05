@@ -1,0 +1,25 @@
+#!/bin/sh
+
+# Register the theme so LuCI's System → Luci configuration lists it and the
+# runtime fallback chain can resolve themes/Optics.
+uci -q get luci.themes.Optics >/dev/null || {
+	uci set luci.themes.Optics=/luci-static/ponwrt
+	uci commit luci
+}
+
+# Seed theme config on first install.
+if [ ! -f /etc/config/ponwrt ]; then
+	uci -q set ponwrt.global=global
+	uci -q set ponwrt.global.mode=auto
+	uci -q set ponwrt.global.primary='#1677ff'
+	uci -q set ponwrt.global.accent='#ff7d00'
+	uci -q set ponwrt.global.sidebar='1'
+	uci -q set ponwrt.global.blur='12'
+	uci -q set ponwrt.global.opacity='0.72'
+	uci commit ponwrt
+fi
+
+uci -q set luci.main.media_default=Optics
+uci commit luci
+
+exit 0

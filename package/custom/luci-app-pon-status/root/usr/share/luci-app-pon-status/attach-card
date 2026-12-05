@@ -1,0 +1,70 @@
+#!/bin/sh
+
+set -u
+
+F='/www/luci-static/resources/view/status/index.js'
+BAK="$F.bak-pon-status"
+MARK='include\.15_pon'
+ANCHOR='include\.15_ports'
+
+VERIFY="'view.status.include.15_pon'},{name:'view.status.include.15_ports'"
+
+count_braces() {
+
+	printf '%s %s\n' "$(tr -cd '{' <"$1" | wc -c)" "$(tr -cd '}' <"$1" | wc -c)"
+}
+
+restore() {
+	[ -f "$BAK" ] && cp -a "$BAK" "$F"
+	echo "attach-card: 校验未通过，已还原 $F" >&2
+}
+
+case "${1:-attach}" in
+attach)
+	if [ ! -f "$F" ]; then
+		echo "attach-card: $F not found, skip" >&2
+		exit 0
+	fi
+	if grep -q "$MARK" "$F" 2>/dev/null; then
+		exit 0
+	fi
+	if ! grep -q "$ANCHOR" "$F" 2>/dev/null; then
+		echo "attach-card: include 列表不是写死的（动态扫描），无需注入" >&2
+		exit 0
+	fi
+
+	[ -f "$BAK" ] || cp -a "$F" "$BAK"
+	b="$(count_braces "$F")"
+	b_open="${b% *}"
+	b_close="${b#* }"
+
+	sed -i "s/${ANCHOR}/include.15_pon'},{name:'view.status.${ANCHOR}/" "$F"
+
+	a="$(count_braces "$F")"
+	a_open="${a% *}"
+	a_close="${a#* }"
+
+	if ! grep -qF "$VERIFY" "$F" 2>/dev/null; then
+		restore
+		exit 1
+	fi
+	if [ "$((a_open - b_open))" -ne 1 ] || [ "$((a_close - b_close))" -ne 1 ]; then
+		restore
+		exit 1
+	fi
+	echo "attach-card: injected"
+	;;
+detach)
+	if [ -f "$BAK" ]; then
+		cp -a "$BAK" "$F"
+		rm -f "$BAK"
+	elif [ -f "$F" ]; then
+		sed -i "s/'view\.status\.${MARK}'},//" "$F"
+	fi
+	;;
+*)
+	echo "usage: attach-card attach|detach" >&2
+	exit 1
+	;;
+esac
+exit 0

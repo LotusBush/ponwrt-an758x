@@ -1,12 +1,12 @@
 #!/bin/sh
-# Default LuCI theme: Vantage. Carbon stays installed and registered
-# (users can still switch to it in LuCI); runs after theme 30-* scripts.
+# Default LuCI theme: Carbon. Maofan is registered as the backup theme
+# (users can switch in LuCI); runs after theme 30-* scripts.
 uci -q get luci.themes.Carbon >/dev/null 2>&1 || {
 	uci set luci.themes.Carbon=/luci-static/carbon
 }
-uci -q get luci.themes.Vantage >/dev/null 2>&1 || {
-	uci set luci.themes.Vantage=/luci-static/vantage
+uci -q get luci.themes.Maofan >/dev/null 2>&1 || {
+	uci set luci.themes.Maofan=/luci-static/maofan
 }
-uci set luci.main.mediaurlbase=/luci-static/vantage
+uci set luci.main.mediaurlbase=/luci-static/carbon
 uci commit luci
 exit 0

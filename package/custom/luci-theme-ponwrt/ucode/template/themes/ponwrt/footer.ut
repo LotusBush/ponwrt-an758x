@@ -1,0 +1,86 @@
+{#
+	PonWrt Optics theme footer.
+	Closes the layout opened by header.ut, prints version info,
+	and loads the theme menu module (framework contract: the core
+	footer includes themes/<theme>/footer).
+	Licensed to the public under the Apache License 2.0.
+-#}
+
+{% if (blank_page): %}
+		</div><!-- /pw-login-card -->
+		<footer class="pw-footer pw-login-footer">
+			<div class="pw-footer-links">
+				<a href="https://github.com/openwrt/luci" target="_blank" rel="noreferrer">Powered by {{ version.luciname }} ({{ version.luciversion }})</a>
+				<span class="pw-sep">|</span>
+				<span>PonWrt Optics {# vPKG_VERSION #}</span>
+				<span class="pw-sep">|</span>
+				<a href="{{ entityencode(version.disturl ?? '#', true) }}" target="_blank" rel="noreferrer">{{ version.distname }} {{ version.distversion }} ({{ version.distrevision }})</a>
+			</div>
+		</footer>
+	</div><!-- /pw-login-wrap -->
+	</body>
+</html>
+{% else %}
+			</div><!-- /maincontent -->
+
+		<footer class="pw-footer">
+			<div class="pw-footer-links">
+				<a href="https://github.com/openwrt/luci" target="_blank" rel="noreferrer">Powered by {{ version.luciname }} ({{ version.luciversion }})</a>
+				<span class="pw-sep">|</span>
+				<span>PonWrt Optics {# vPKG_VERSION #}</span>
+				<span class="pw-sep">|</span>
+				<a href="{{ entityencode(version.disturl ?? '#', true) }}" target="_blank" rel="noreferrer">{{ version.distname }} {{ version.distversion }} ({{ version.distrevision }})</a>
+			</div>
+			<ul class="breadcrumb pull-right" id="modemenu" style="display:none"></ul>
+		</footer>
+	</div><!-- /pw-main -->
+
+	<script>L.require('menu-ponwrt')</script>
+	<script>
+	(function () {
+		/* Port status tiles: drop the ▲/▼ traffic line and move the
+		 * interface-detail tooltip from that line onto the tile itself, so
+		 * hovering the tile shows link speed / traffic / zone details. The
+		 * section re-renders on poll, so keep a MutationObserver on it. */
+		function pwPortTiles() {
+			document.querySelectorAll('.ifacebox.pw-port-lan, .ifacebox.pw-port-wan, .ifacebox.pw-port-pon')
+			.forEach(function (tile) {
+				var zone = tile.querySelector(':scope > .ifacebox-head.cbi-tooltip-container');
+				if (zone) zone.remove();
+				var bodies = tile.querySelectorAll(':scope > .ifacebox-body');
+				var traffic = bodies[bodies.length - 1];
+				if (!traffic || !/[\u25b2\u25bc]/.test(traffic.textContent)) return;
+				var tip = traffic.querySelector('.cbi-tooltip');
+				if (!tip) { traffic.remove(); return; }
+				tile.appendChild(tip);
+				tile.classList.add('pw-port-tile');
+				traffic.remove();
+			});
+		}
+		pwPortTiles();
+		var mc = document.getElementById('maincontent');
+		if (mc && window.MutationObserver) {
+			/* decoratePortCards adds pw-port-* classes as ATTRIBUTE changes;
+			 * childList-only observer misses them, so watch class too */
+			new MutationObserver(pwPortTiles).observe(mc, {childList: true, subtree: true, attributes: true, attributeFilter: ['class']});
+		}
+	})();
+	</script>
+	<script>
+	(function () {
+		var btn = document.getElementById('pwThemeToggle');
+		if (!btn) return;
+		btn.addEventListener('click', function () {
+			var root = document.documentElement;
+			var cur = root.getAttribute('data-theme') || 'auto';
+			var isDark = cur == 'dark' || (cur == 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+			var next = isDark ? 'light' : 'dark';
+			root.setAttribute('data-theme', next);
+			root.style.colorScheme = next;
+			try { localStorage.setItem('ponwrt-theme', next); } catch (e) {}
+		});
+	})();
+	</script>
+	</body>
+</html>
+{% endif %}

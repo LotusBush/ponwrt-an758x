@@ -1,0 +1,84 @@
+{#
+	PonWrt Optics login page.
+	Framework contract: dispatcher renders themes/<theme>/sysauth when
+	it exists; the scope supplies duser, fuser, auth_fields, auth_html,
+	auth_assets, auth_message, auth_plugin. The header/footer are
+	included with blank_page so no chrome is emitted.
+	Licensed to the public under the Apache License 2.0.
+-#}
+
+{% include('header', { blank_page: true }) %}
+
+<div class="pw-login-wrap">
+	<div class="pw-login-card" id="pw-login-card">
+		<div class="pw-login-brand">
+			<img class="pw-login-logo" src="{{ media }}/img/logo.svg" alt="logo">
+			<span class="pw-login-title">{{ striptags(ubus.call('system', 'board')?.hostname ?? '?') }}</span>
+		</div>
+
+		{% if (fuser && !auth_plugin): %}
+		<div class="alert-message error pw-login-alert">
+			<p>{{ _('Invalid username and/or password! Please try again.') }}</p>
+		</div>
+		{% endif %}
+
+		{% if (auth_message): %}
+		<div class="alert-message{% if (auth_plugin): %} warning{% endif %} pw-login-alert">
+			<p>{{ auth_message }}</p>
+		</div>
+		{% endif %}
+
+		<form method="post" class="pw-login-form">
+			<div class="pw-login-field">
+				<label class="visually-hidden" for="cbi-input-user">{{ _('Username') }}</label>
+				<input class="cbi-input-text pw-input" id="cbi-input-user" type="text"
+					autocomplete="username" autocapitalize="none" spellcheck="false"
+					autofocus placeholder="{{ entityencode(_('Username'), true) }}"
+					name="luci_username" value="{{ entityencode(duser, true) }}" />
+			</div>
+			<div class="pw-login-field">
+				<label class="visually-hidden" for="cbi-input-password">{{ _('Password') }}</label>
+				<input class="cbi-input-text pw-input" id="cbi-input-password" type="password"
+					autocomplete="current-password"
+					placeholder="{{ entityencode(_('Password'), true) }}"
+					name="luci_password" />
+			</div>
+
+			{% if (auth_fields): %}
+			{% for (let field in auth_fields): %}
+			<div class="pw-login-field">
+				<label class="visually-hidden" for="{{ entityencode(field.name, true) }}">{{ entityencode(_(field.label ?? field.name)) }}</label>
+				<input class="cbi-input-text pw-input" id="{{ entityencode(field.name, true) }}"
+					type="{{ entityencode(field.type ?? 'text', true) }}"
+					name="{{ entityencode(field.name, true) }}"
+					placeholder="{{ entityencode(_(field.label ?? field.placeholder ?? field.name), true) }}"
+					{% if (field.placeholder): %}title="{{ entityencode(field.placeholder, true) }}"{% endif %}
+					{% if (field.inputmode): %}inputmode="{{ entityencode(field.inputmode, true) }}"{% endif %}
+					{% if (field.pattern): %}pattern="{{ entityencode(field.pattern, true) }}"{% endif %}
+					{% if (field.maxlength): %}maxlength="{{ entityencode('' + field.maxlength, true) }}"{% endif %}
+					{% if (field.autocomplete): %}autocomplete="{{ entityencode(field.autocomplete, true) }}"{% endif %}
+					{% if (field.required): %}required{% endif %} />
+			</div>
+			{% endfor %}
+			{% endif %}
+
+			{% if (auth_html): %}
+			<div class="pw-login-plugin">{{ auth_html }}</div>
+			{% endif %}
+
+			<div class="pw-login-submit">
+				<input type="submit" value="{{ _('Log in') }}" class="btn cbi-button cbi-button-apply important" />
+			</div>
+
+			{% if (auth_assets): %}
+			{% for (let asset in auth_assets): %}
+			{% if (asset.type == 'script'): %}
+			<script src="{{ asset.src }}"></script>
+			{% endif %}
+			{% endfor %}
+			{% endif %}
+		</form>
+	</div>
+</div>
+
+{% include('footer', { blank_page: true }) %}

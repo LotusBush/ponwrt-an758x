@@ -1,0 +1,4 @@
+config natmode 'main'
+	option mode 'fullcone'
+	option fullcone6 '0'
+	option auto_offload '0'

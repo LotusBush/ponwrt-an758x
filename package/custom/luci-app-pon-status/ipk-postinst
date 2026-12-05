@@ -1,0 +1,12 @@
+#!/bin/sh
+#
+
+[ -n "${IPKG_INSTROOT}" ] || {
+	chmod 0755 /usr/sbin/ponstat-conn 2>/dev/null
+	/usr/share/luci-app-pon-status/attach-card attach
+	rm -f /tmp/luci-indexcache.*
+	rm -rf /tmp/luci-modulecache/
+	/etc/init.d/rpcd reload 2>/dev/null
+	exit 0
+}
+exit 0
