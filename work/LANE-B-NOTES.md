@@ -144,3 +144,9 @@
 - 补丁：`work/patches/0001..0008`（2 命名 + 6 Enceka 可移植驱动）。
 - 参考树：`work/refs/ClankerNPU`（codeload tarball 解包）。
 - 本文：`work/LANE-B-NOTES.md`。
+
+## mainline image rebuild gotchas (2026-12-05)
+- `make target/linux/rebuild` is NOT a valid target in this tree (toplevel Error 1). Use `make target/linux/clean` then full `make -j50`.
+- After adding a package, incremental `make` updates rootfs staging + rootfs-cache key, but per-device `root.squashfs+pkg=<hash>`/itb may NOT regenerate (stamps stay "up to date"); bin/targets itb stays stale. Force with target/linux/clean.
+- Verify chain after theme change: bin/packages apk -> root-airoha stamp + www/luci-static/<theme> -> rootfs-cache key -> new root.squashfs+pkg -> bin itb sha.
+- `make target/linux/clean` is a NO-OP in this tree too (seconds, nothing removed). Force image rebuild by `rm -rf build_dir/target-*/linux-<subtarget>_<device>` then full make.
