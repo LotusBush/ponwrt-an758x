@@ -127,7 +127,7 @@ define Device/gemtek_xg2010g
   DEVICE_PACKAGES := kmod-gpio-button-hotplug kmod-leds-gpio \
 	kmod-phy-airoha-en8811h kmod-phy-realtek rtl826x-firmware \
 	kmod-airoha-en7572 kmod-airoha-xpon airoha-ponctl airoha-pond \
-	fitblk nand-utils ubi-utils
+	fitblk nand-utils ubi-utils airoha-en7581-npu-firmware
 endef
 TARGET_DEVICES += gemtek_xg2010g
 
@@ -167,7 +167,7 @@ define Device/fiberhome_hg5382a
   # The external 2.5G copper port uses MaxLinear GPY211.
   DEVICE_PACKAGES := kmod-gpio-button-hotplug kmod-leds-gpio kmod-phy-maxlinear \
     kmod-airoha-paged-bosa kmod-airoha-xpon airoha-ponctl airoha-pond \
-    fitblk nand-utils ubi-utils
+    fitblk nand-utils ubi-utils airoha-en7581-npu-firmware
 endef
 TARGET_DEVICES += fiberhome_hg5382a
 
@@ -308,7 +308,7 @@ define Device/unionman_ung00a
 	append-metadata
   DEVICE_PACKAGES := kmod-gpio-button-hotplug kmod-leds-gpio \
 	 kmod-phy-airoha-en8811h kmod-airoha-en7572 kmod-airoha-xpon \
-	 airoha-ponctl airoha-pond fitblk nand-utils ubi-utils
+	 airoha-ponctl airoha-pond fitblk nand-utils ubi-utils airoha-en7581-npu-firmware
 endef
 TARGET_DEVICES += unionman_ung00a
 
@@ -350,7 +350,7 @@ define Device/nokia_xg-040g-md-common
     kmod-phy-airoha-en8811h kmod-regulator-userspace-consumer \
     kmod-usb-ledtrig-usbport kmod-usb3 kmod-airoha-en7572 \
     kmod-airoha-xpon airoha-ponctl airoha-pond \
-    airoha-en7581-nowifi-npu-firmware \
+    airoha-en7581-npu-firmware \
     $(AIROHA_USB_STORAGE_PACKAGES)
 endef
 
@@ -480,6 +480,6 @@ define Device/fiberhome_an4475-g2
 	kmod-phy-realtek kmod-phy-motorcomm kmod-usb3 \
 	kmod-airoha-paged-bosa kmod-airoha-xpon airoha-ponctl airoha-pond \
 	wpad-openssl \
-	fitblk nand-utils ubi-utils
+	fitblk nand-utils ubi-utils airoha-en7581-npu-firmware
 endef
 TARGET_DEVICES += fiberhome_an4475-g2

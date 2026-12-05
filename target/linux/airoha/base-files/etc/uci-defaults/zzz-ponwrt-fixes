@@ -1,5 +1,5 @@
 #!/bin/sh
-# ponwrt vM3 fixes from 040G-MD production audit (2026-12-05).
+# ponwrt vM3/vM5 fixes from 040G-MD production audit (2026-12-05).
 # 1) fw4: fullcone default OFF (kept as explicit opt-in switch).
 [ -f /etc/config/firewall ] && {
 	uci -q set firewall.@defaults[0].fullcone='0'
@@ -33,6 +33,11 @@
 		uci -q add_list uhttpd.main.interface='loopback'
 		uci -q add_list uhttpd.main.interface='lan'
 	}
+	# drop any all-address listeners; uhttpd.init binds interface addrs only
+	for l in '0.0.0.0:80' '[::]:80' '0.0.0.0:443' '[::]:443'; do
+		uci -q get uhttpd.main | grep -q "$l" && uci -q delete_list uhttpd.main.listen_http="$l"
+		uci -q get uhttpd.main | grep -q "$l" && uci -q delete_list uhttpd.main.listen_https="$l"
+	done
 	uci commit uhttpd
 }
 exit 0
