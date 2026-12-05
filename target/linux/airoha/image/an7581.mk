@@ -187,6 +187,7 @@ define Device/fiberhome_hg5585f-common
   DEVICE_PACKAGES := kmod-gpio-button-hotplug kmod-leds-gpio kmod-usb3 \
     kmod-airoha-paged-bosa kmod-airoha-xpon airoha-ponctl airoha-pond \
 	 kmod-mt7915e kmod-mt7916-firmware wpad-openssl \
+    airoha-en7581-mt7916-npu-firmware \
 	 fitblk nand-utils ubi-utils $(AIROHA_USB_STORAGE_PACKAGES)
 endef
 
@@ -349,6 +350,7 @@ define Device/nokia_xg-040g-md-common
     kmod-phy-airoha-en8811h kmod-regulator-userspace-consumer \
     kmod-usb-ledtrig-usbport kmod-usb3 kmod-airoha-en7572 \
     kmod-airoha-xpon airoha-ponctl airoha-pond \
+    airoha-en7581-nowifi-npu-firmware \
     $(AIROHA_USB_STORAGE_PACKAGES)
 endef
 

@@ -1,0 +1,15 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
+
+/*
+ * NPU firmware for the MT7916 (kite) WiFi offload variant on EN7581.
+ * Same reserved memory regions as the eagle variants; only the firmware
+ * file pair is the MT7916 build of ClankerNPU
+ * (package/firmware/airoha-en7581-mt7916-npu-firmware).
+ */
+
+#include "an7581-npu-wlan.dtsi"
+
+&npu {
+	firmware-name = "airoha/en7581_MT7916_npu_rv32.bin",
+	                "airoha/en7581_MT7916_npu_data.bin";
+};

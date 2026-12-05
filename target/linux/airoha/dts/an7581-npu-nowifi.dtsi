@@ -1,0 +1,13 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
+
+/*
+ * NPU firmware, NOWIFI variant (init + tunnel offload + TR-471 only),
+ * for EN7581 boards without an Airoha-offloaded WiFi chip.
+ * No Wi-Fi packet offload regions: per an7581-npu-wlan.dtsi the NPU needs
+ * the binary region alone to run its firmware and to offload flows.
+ */
+
+&npu {
+	firmware-name = "airoha/en7581_nowifi_npu_rv32.bin",
+	                "airoha/en7581_nowifi_npu_data.bin";
+};
