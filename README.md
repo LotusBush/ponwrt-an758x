@@ -15,13 +15,32 @@ Upstream: <https://github.com/pbs05/ponwrt> - <https://github.com/immortalwrt/im
   `ponwrt-hg5585f-5.4.55` (branch `ponwrt-5.4`).
 - **Changes vs upstream:**
   - FiberHome HG5585F-CU (AN7581) support and board bring-up work.
-  - Default LuCI theme switched to *Vantage* (`luci-theme-vantage` 1.3.1); Carbon remains
-    installed and registered, so themes can be switched without reflashing.
+  - Default LuCI theme is **Carbon** (`luci-theme-carbon` 1.2.2, sidebar is the full
+    "pro" LuCI menu only), with `luci-theme-maofan` as a spare theme;
+    `luci-theme-vantage` was removed.
   - WiFi is MT7916 (marketed as EN7916) via `mt76`; NPU offload follows the mainline
     airoha ethernet driver route.
   - base-files synced with the 5.4.55 tree (uplink / test-LAN defaults).
 - **Sync policy:** userland, themes and package set are kept identical to the 5.4.55 tree;
   only the kernel line differs.
+
+## NPU firmware (mainline default + standby variant)
+
+- **Default:** mainline stock NPU firmware `airoha-en7581-npu-firmware`
+  (version string `TLB7.8.0.0_v003`, shipped by the pbs05 baseline). Every
+  default image uses it.
+- **Standby variant (opt-in any time):** self-built
+  [ClankerNPU](https://github.com/ClankerConstruction/ClankerNPU) firmware
+  packages (`airoha-en7581-nowifi-npu-firmware` / `airoha-en7916-mt7916-npu-firmware`
+  variant pair) plus the Enceka port patches (`999-zs` PPE1/GDM2 CPU port,
+  `675-15` hairpin bridge offload). Accepted on real hardware on 2026-12-05 as
+  vM4-NPU on the Nokia XG-040G-MD: loads and runs, `npu_attached:1`, PPE
+  offload carrying flows, PON zero-drop, no regression; **no proven speed
+  advantage, so it stays a standby variant and does not replace the default**.
+- **How to enable:** add the matching `airoha-en7581-*-npu-firmware` package to
+  the device `DEVICE_PACKAGES` and select it via the DTS `firmware-name`
+  property (see `an7581-npu-nowifi.dtsi` for a Wi-Fi-less board). Full
+  background, build and acceptance notes: `work/NPU-PORT-2026-12-05.md`.
 
 Chinese version: [README_zh.md](README_zh.md).
 

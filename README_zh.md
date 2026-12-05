@@ -15,11 +15,25 @@ PonWrt 基于 [ImmortalWrt](https://github.com/immortalwrt/immortalwrt)，增加
   仓库（分支 `ponwrt-5.4`）。
 - **相对上游的改动：**
   - 烽火 HG5585F-CU（AN7581）支持与板级适配。
-  - 默认 LuCI 主题改为 *Vantage*（`luci-theme-vantage` 1.3.1）；Carbon 仍安装并注册，
-    可免刷机切换主题。
+  - 默认 LuCI 主题为 **Carbon**（`luci-theme-carbon` 1.2.2，侧栏为纯专业菜单），
+    备用主题 `luci-theme-maofan`；`luci-theme-vantage` 已移除。
   - WiFi 为 MT7916（营销名 EN7916），走 `mt76`；NPU 卸载走主线 airoha 以太网驱动路线。
   - base-files 与 5.4.55 树同步（上联 / 测试 LAN 默认值）。
 - **同步策略：** 用户态、主题、包集合同 5.4.55 树保持完全一致，只有内核线不同。
+
+## NPU 固件（主线默认 + 备选变体）
+
+- **默认：** 主线 stock NPU 固件 `airoha-en7581-npu-firmware`（版本串
+  `TLB7.8.0.0_v003`，pbs05 基座自带）。所有默认镜像均使用它。
+- **备选变体（随取随用）：** 开源 [ClankerNPU](https://github.com/ClankerConstruction/ClankerNPU)
+  自编译固件包（`airoha-en7581-nowifi-npu-firmware` / `airoha-en7581-mt7916-npu-firmware`）
+  加 Enceka 移植补丁（`999-zs` PPE1/GDM2 CPU 回传口、`675-15` hairpin 桥接卸载）。
+  2026-12-05 在 Nokia XG-040G-MD 上以 vM4-NPU 完成实机验收：加载运行、
+  `npu_attached:1`、PPE 卸载带流、PON 零丢弃，无劣化；**未证明明显测速优势，
+  故降级为备选，不改主线默认**。
+- **启用方法：** 目标设备 `DEVICE_PACKAGES` 加入对应 `airoha-en7581-*-npu-firmware`
+  包，DTS 通过 `firmware-name` 选中（无 WiFi 板参考 `an7581-npu-nowifi.dtsi`）。
+  完整背景、构建与验收记录见 `work/NPU-PORT-2026-12-05.md`。
 
 English version: [README.md](README.md).
 
